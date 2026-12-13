@@ -1,0 +1,90 @@
+import { type HTMLMotionProps, motion } from 'motion/react';
+import { SPRING_FOLD, syncDalamudRegions } from '@/lib/motion';
+import { cn } from '@/lib/utils';
+
+export type SurfaceMaterial = 'acrylic' | 'glass' | 'gaussian' | 'solid' | 'passthrough';
+
+export interface SurfaceProps extends HTMLMotionProps<'div'> {
+  material?: SurfaceMaterial;
+  blur?: number;
+  noise?: number;
+  blurRounding?: number;
+  refraction?: number;
+  chroma?: number;
+  edge?: number;
+  warp?: number;
+  tint?: string;
+  tintStrength?: number;
+  glow?: string;
+  glowStrength?: number;
+}
+
+const MATERIAL_STYLES: Record<SurfaceMaterial, string> = {
+  acrylic:
+    'rounded-[14px] border border-white/18 bg-[rgba(18,20,28,0.52)] text-[#f4f6fb]',
+  glass:
+    'rounded-[16px] border border-white/40 bg-[rgba(255,255,255,0.08)] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.65)]',
+  gaussian:
+    'rounded-[14px] border border-white/22 bg-[rgba(24,28,40,0.34)] text-[#f4f6fb]',
+  solid:
+    'rounded-[11px] border border-[#dfd8cc] bg-[#faf9f5] text-[#221f1c]',
+  passthrough:
+    'rounded-[14px] border-[1.5px] border-dashed border-white/60 bg-transparent text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.88)]',
+};
+
+export function Surface({
+  material = 'acrylic',
+  blur,
+  noise,
+  blurRounding,
+  refraction,
+  chroma,
+  edge,
+  warp,
+  tint,
+  tintStrength,
+  glow,
+  glowStrength,
+  className,
+  onUpdate,
+  onAnimationComplete,
+  transition,
+  ...rest
+}: SurfaceProps) {
+  const materialAttrs: Record<string, string | number | undefined> =
+    material === 'passthrough'
+      ? { 'data-dalamud-passthrough': '' }
+      : material === 'solid'
+        ? {}
+        : {
+            'data-dalamud-material': material,
+            'data-dalamud-blur': blur,
+            'data-dalamud-blur-noise': noise,
+            'data-dalamud-blur-rounding': blurRounding,
+            'data-dalamud-refraction': refraction,
+            'data-dalamud-chroma': chroma,
+            'data-dalamud-edge': edge,
+            'data-dalamud-warp': warp,
+            'data-dalamud-tint': tint,
+            'data-dalamud-tint-strength': tintStrength,
+            'data-dalamud-glow': glow,
+            'data-dalamud-glow-strength': glowStrength,
+          };
+
+  return (
+    <motion.div
+      className={cn(MATERIAL_STYLES[material], className)}
+      transition={transition ?? SPRING_FOLD}
+      onUpdate={(latest) => {
+        syncDalamudRegions();
+        onUpdate?.(latest);
+      }}
+      onAnimationComplete={(def) => {
+        syncDalamudRegions();
+        onAnimationComplete?.(def);
+      }}
+      {...materialAttrs}
+      {...rest}
+    />
+  );
+}

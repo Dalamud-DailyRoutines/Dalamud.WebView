@@ -1,0 +1,25 @@
+{
+  "name": "@dalamud-dr/webview",
+  "version": "0.2.0",
+  "description": "TypeScript core and React ExternalStore hooks for Dalamud WebView plugins.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dalamud-DailyRoutines/Dalamud.WebView.git",
+    "directory": "packages/webview"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/core.ts",
+      "default": "./src/core.ts"
+    },
+    "./react": {
+      "types": "./src/react.ts",
+      "default": "./src/react.ts"
+    }
+  },
+  "peerDependencies": {
+    "react": ">=18.0.0"
+  }
+}

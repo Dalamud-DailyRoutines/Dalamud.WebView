@@ -1,0 +1,14 @@
+{
+  "Author": "HaKu",
+  "Name": "WebViewExample",
+  "InternalName": "WebViewExample",
+  "Punchline": "Reference Dalamud WebView plugin built with React, Tailwind CSS, and DX11 materials.",
+  "Description": "Official reference plugin demonstrating IWebViewProvider, DX11 backdrop materials, dual-transport bridge, addon anchoring, 3D WebGL2 diorama, and bilingual i18n.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "webview",
+    "example",
+    "ui"
+  ]
+}

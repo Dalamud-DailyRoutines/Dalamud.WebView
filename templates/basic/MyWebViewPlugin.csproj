@@ -1,0 +1,33 @@
+<Project Sdk="Dalamud.CN.NET.Sdk/15.0.0">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0-windows7.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <ProduceReferenceAssembly>false</ProduceReferenceAssembly>
+        <UseWindowsForms>false</UseWindowsForms>
+        <AnalysisLevel>latest</AnalysisLevel>
+        <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+        <DefaultItemExcludes>$(DefaultItemExcludes);UI\**;UIRoot\**</DefaultItemExcludes>
+
+        <Version>0.1.0</Version>
+        <Author>HaKu</Author>
+        <Name>MyWebViewPlugin</Name>
+        <InternalName>MyWebViewPlugin</InternalName>
+        <AssemblyName>MyWebViewPlugin</AssemblyName>
+        <RootNamespace>MyWebViewPlugin</RootNamespace>
+        <Punchline>Starter Dalamud WebView plugin template built with React and Tailwind CSS.</Punchline>
+        <Description>Minimal Dalamud plugin scaffold demonstrating IWebViewProvider, Tailwind overlay breakpoints, DX11 backdrop materials, and host RPC/state sync.</Description>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Content Include="MyWebViewPlugin.json">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+        <Content Include="UIRoot\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </Content>
+    </ItemGroup>
+
+</Project>

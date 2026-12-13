@@ -1,0 +1,16 @@
+# Build outputs
+bin/
+obj/
+UIRoot/
+node_modules/
+
+# IDE & OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.user
+*.suo
+*.log
+*.tar

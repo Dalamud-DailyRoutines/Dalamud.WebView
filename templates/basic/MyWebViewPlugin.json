@@ -1,0 +1,14 @@
+{
+  "Author": "HaKu",
+  "Name": "MyWebViewPlugin",
+  "InternalName": "MyWebViewPlugin",
+  "Punchline": "Starter Dalamud WebView plugin template built with React and Tailwind CSS.",
+  "Description": "Minimal Dalamud plugin scaffold demonstrating IWebViewProvider, DX11 materials, and host RPC/state sync.",
+  "ApplicableVersion": "any",
+  "DalamudApiLevel": 15,
+  "Tags": [
+    "webview",
+    "template",
+    "ui"
+  ]
+}
