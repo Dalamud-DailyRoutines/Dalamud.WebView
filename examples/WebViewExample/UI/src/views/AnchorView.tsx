@@ -1,5 +1,5 @@
 import { invoke } from '@dalamud-dr/webview';
-import { useDalamudWindow } from '@dalamud-dr/webview/react';
+import { useDalamudChannel } from '@dalamud-dr/webview/react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
@@ -12,10 +12,10 @@ const ADDONS = ['auto', '_PartyList', '_NaviMap', '_ToDoList', 'ChatLog'] as con
 const POINTS = ['TopLeft', 'TopRight', 'BottomLeft', 'BottomRight'] as const;
 
 export function AnchorView() {
-  const st = useDalamudWindow();
+  const anchorState = useDalamudChannel<{ addon: string | null }>('example.anchor.status');
   const { t } = useI18n();
   const [point, setPoint] = useState<(typeof POINTS)[number]>('TopLeft');
-  const activeAddon = st.addonAnchor ?? null;
+  const activeAddon = anchorState?.addon ?? null;
 
   const anchorTo = (addon: string | null, nextPoint = point) => {
     invoke('example.anchor', { addon, point: nextPoint }).catch(() => {});

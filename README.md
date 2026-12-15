@@ -1,15 +1,18 @@
 # Dalamud.WebView
 
-TypeScript SDK, starter scaffold, 7-window reference plugin, and migration guide for building modern DX11-accelerated WebView overlays in [Dalamud](https://github.com/Dalamud-DailyRoutines/Dalamud).
+English | [简体中文](README.zh-CN.md)
+
+TypeScript SDK, starter scaffold, 7-window reference plugin, and migration guide for building modern DX11-accelerated WebView overlays in [Dalamud](https://github.com/Dalamud-DailyRoutines/Dalamud) (`window.dalamud` v3 API).
 
 ## Repository Layout
 
 ```text
 Dalamud.WebView
 |-- packages/webview/          # @dalamud-dr/webview TypeScript + React Hooks SDK
-|-- templates/basic/           # Minimal 1-window starter scaffold (UI -> UIRoot + Ping RPC)
+|-- templates/basic/           # Minimal 1-window starter scaffold (UI -> UIRoot, Bridge RPC, auto-mute)
 |-- examples/WebViewExample/   # 7-window showcase covering Chrome, DX11 Materials, Bridge, Game, Anchor & 3D
-`-- MIGRATION.md               # Tree-indexed migration & architecture guide
+|-- MIGRATION.md               # Tree-indexed migration & architecture guide (English)
+`-- MIGRATION.zh-CN.md         # Tree-indexed migration & architecture guide (Simplified Chinese)
 ```
 
 ## Quick Start
@@ -34,6 +37,13 @@ Dalamud.WebView
 
    Then build `examples/WebViewExample/WebViewExample.csproj` and run `/wvexample` in game.
 
+## Core Capabilities (v3 API)
+
+- **Scoped Messaging Bridge (`IWebWindow.Bridge`)**: Separate command/RPC (`RegisterCommand` / `invoke`), event (`Emit` / `Listen`), reactive state (`SetState` / `useDalamudChannel`), and binary shared-memory stream (`PublishStream` / `channel(..., { transport: 'stream' })`) channels.
+- **Orthogonal Lifecycle Hooks**: Subscribe to `Opened`, `Closed`, `VisibilityChanged`, and `FocusChanged` (or poll `IsVisible` / `IsFocused`) on `IWebWindow` to drive audio muting (`win.IsAudioMuted = !visible`), high-rate stream pausing, and save-on-close persistence cleanly in plugin code. React views can subscribe via `useDalamudWindowVisibility()` and `useDalamudWindowFocus()`.
+- **Custom Virtual Resource Handlers**: Expose Lumina textures, synthesized audio, or generated PNGs safely without staging files on disk using `win.RegisterResourceHandler("icons", handler)` paired with `resourceUrl("icons/62119?hr=1")` in UI code.
+- **Custom DX11 Backdrop Shaders**: Register compiled `ps_5_0` pixel shaders via `IBackdropEffectService.RegisterShader("myShader", bytecode)` and bind them with `data-dalamud-material="myShader"`.
+
 ## Documentation
 
-- Read [MIGRATION.md](MIGRATION.md) for the complete `UI`/`UIRoot` conventions, window sizing presets (`WebWindowSizes`), layout persistence (`RememberLayout`), dual-transport bridge rules, declarative `data-dalamud-*` attributes, ImGui mapping table, and legacy Dalamud reflection fallback.
+- [MIGRATION.md](MIGRATION.md) ([简体中文](MIGRATION.zh-CN.md)): `UI`/`UIRoot` conventions, window sizing presets (`WebWindowSizes`), layout persistence (`RememberLayout`), lifecycle hooks, `IWebWindow.Bridge` rules, custom `RegisterResourceHandler`, plugin-side addon anchoring, ImGui mapping table, and legacy Dalamud reflection fallback.

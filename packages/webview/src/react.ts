@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import {
   channel,
   getThemeSnapshot,
+  getWindowFocusSnapshot,
   getWindowSnapshot,
+  getWindowVisibilitySnapshot,
   subscribeTheme,
   subscribeWindow,
 } from './core';
@@ -14,6 +16,18 @@ import type {
 
 export function useDalamudWindow(): DalamudWindowState {
   return useSyncExternalStore(subscribeWindow, getWindowSnapshot, getWindowSnapshot);
+}
+
+export function useDalamudWindowVisibility(): boolean {
+  return useSyncExternalStore(
+    subscribeWindow,
+    getWindowVisibilitySnapshot,
+    getWindowVisibilitySnapshot,
+  );
+}
+
+export function useDalamudWindowFocus(): boolean {
+  return useSyncExternalStore(subscribeWindow, getWindowFocusSnapshot, getWindowFocusSnapshot);
 }
 
 export function useDalamudTheme(): DalamudThemeTokens {

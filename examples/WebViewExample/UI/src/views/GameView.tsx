@@ -1,4 +1,4 @@
-import { iconUrl, openMap } from '@dalamud-dr/webview';
+import { invoke, resourceUrl } from '@dalamud-dr/webview';
 import { useDalamudTheme } from '@dalamud-dr/webview/react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
@@ -59,16 +59,13 @@ export function GameView() {
             <motion.div
               key={item.itemId}
               data-dalamud-interactive=""
-              data-dalamud-item={String(item.itemId)}
-              data-dalamud-link="true"
-              data-dalamud-hq={item.hq ? '' : undefined}
               whileHover={{ y: -2, scale: 1.03 }}
               whileTap={{ scale: 0.97 }}
               transition={SPRING_SNAPPY}
               className="flex shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-white/16 bg-white/8 px-2.5 py-1.5 text-xs hover:border-sky-400"
             >
               <img
-                src={iconUrl(item.iconId, { hq: item.hq })}
+                src={resourceUrl(`icons/${item.iconId}${item.hq ? '?hq=1&hr=1' : '?hr=1'}`)}
                 alt={item.label}
                 className="size-7 rounded-md"
               />
@@ -125,7 +122,11 @@ export function GameView() {
           onChange={(e) => setImeVal(e.target.value)}
           placeholder={t.game.imePlaceholder}
         />
-        <Button id="btnMap" size="xs" onClick={() => openMap(129, 15, 11.4, 11.3)}>
+        <Button
+          id="btnMap"
+          size="xs"
+          onClick={() => invoke('game.openMap', { territoryId: 129, mapId: 15, x: 11.4, z: 11.3 }).catch(() => {})}
+        >
           {t.game.btnMap}
         </Button>
       </Surface>

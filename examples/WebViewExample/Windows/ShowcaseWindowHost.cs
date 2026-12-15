@@ -8,6 +8,7 @@ using Dalamud.Plugin;
 using Dalamud.Plugin.Services;
 
 using WebViewExample.Bridge;
+using WebViewExample.Services;
 
 namespace WebViewExample.Windows;
 
@@ -19,6 +20,7 @@ internal sealed class ShowcaseWindowHost : IDisposable
 {
     private readonly IDalamudPluginInterface pluginInterface;
     private readonly IWebViewProvider webViewProvider;
+    private readonly ExampleIconResourceHandler iconResourceHandler;
     private readonly string uiRootPath;
     private readonly string? devServerUrl;
 
@@ -35,14 +37,17 @@ internal sealed class ShowcaseWindowHost : IDisposable
     /// </summary>
     /// <param name="pluginInterface">Dalamud plugin interface used to locate UIRoot.</param>
     /// <param name="webViewProvider">Scoped WebView provider service.</param>
+    /// <param name="iconResourceHandler">Plugin-side Lumina icon resource handler.</param>
     /// <param name="materialsBlurScale">Initial blur multiplier restored from configuration.</param>
     public ShowcaseWindowHost(
         IDalamudPluginInterface pluginInterface,
         IWebViewProvider webViewProvider,
+        ExampleIconResourceHandler iconResourceHandler,
         float materialsBlurScale = 1.0f)
     {
         this.pluginInterface = pluginInterface;
         this.webViewProvider = webViewProvider;
+        this.iconResourceHandler = iconResourceHandler;
         this.MaterialsBlurScale = Math.Clamp(materialsBlurScale, 0f, 2f);
         var baseDir = this.pluginInterface.AssemblyLocation.DirectoryName ?? AppContext.BaseDirectory;
         this.uiRootPath = Path.Combine(baseDir, ExampleContracts.UiRootDirName);
@@ -96,8 +101,8 @@ internal sealed class ShowcaseWindowHost : IDisposable
     {
         get
         {
-            var caps = this.webViewProvider.GetCapabilities(WebViewRenderMode.Auto);
-            return $"Auto->{caps.ActiveMode} cef={caps.IsCefRuntimeInstalled} zeroCopy={caps.SupportsDx11ZeroCopy}";
+            var caps = this.webViewProvider.GetCapabilities();
+            return $"CEF installed={caps.IsCEFRuntimeInstalled} zeroCopy={caps.SupportsDX11ZeroCopy}";
         }
     }
 
@@ -114,13 +119,13 @@ internal sealed class ShowcaseWindowHost : IDisposable
     /// <param name="payload">Serializable payload object.</param>
     public void BroadcastState(string channel, object payload)
     {
-        this.hub?.SetState(channel, payload);
-        this.chrome?.SetState(channel, payload);
-        this.materials?.SetState(channel, payload);
-        this.bridge?.SetState(channel, payload);
-        this.game?.SetState(channel, payload);
-        this.anchor?.SetState(channel, payload);
-        this.sandbox?.SetState(channel, payload);
+        this.hub?.Bridge.SetState(channel, payload);
+        this.chrome?.Bridge.SetState(channel, payload);
+        this.materials?.Bridge.SetState(channel, payload);
+        this.bridge?.Bridge.SetState(channel, payload);
+        this.game?.Bridge.SetState(channel, payload);
+        this.anchor?.Bridge.SetState(channel, payload);
+        this.sandbox?.Bridge.SetState(channel, payload);
     }
 
     /// <summary>Toggles a showcase window by route key (<c>hub</c>, <c>chrome</c>, etc.).</summary>
@@ -189,7 +194,7 @@ internal sealed class ShowcaseWindowHost : IDisposable
     public void SetMaterialsBlurScale(float scale)
     {
         this.MaterialsBlurScale = Math.Clamp(scale, 0f, 2f);
-        this.materials?.SetState(
+        this.materials?.Bridge.SetState(
             ExampleContracts.StateMaterialsConfig,
             new { blurScale = this.MaterialsBlurScale });
     }
@@ -271,7 +276,6 @@ internal sealed class ShowcaseWindowHost : IDisposable
             Title: title,
             InitialSize: initialSize,
             SizeConstraints: sizeConstraints,
-            PreferredMode: WebViewRenderMode.InGameCef,
             VirtualHostName: ExampleContracts.VirtualHostName,
             VirtualHostFolderPath: this.uiRootPath,
             BackgroundColorRgba: 0x00000000)
@@ -281,6 +285,8 @@ internal sealed class ShowcaseWindowHost : IDisposable
             TransparentBackground = true,
             AllowBackgroundBlur = true,
         });
+        win.RegisterResourceHandler("icons", this.iconResourceHandler.HandleAsync);
+        win.VisibilityChanged += visible => win.IsAudioMuted = !visible;
         win.Ready += () => win.Navigate(this.ResolveRouteUrl(route));
         slot = win;
         this.WindowCreated?.Invoke(route, win);

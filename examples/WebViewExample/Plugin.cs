@@ -26,6 +26,7 @@ public sealed class Plugin : IDalamudPlugin
     private readonly ShowcaseWindowHost windows;
     private readonly ImGuiInteropWindow peerWindow;
     private readonly BenchmarkService benchmark;
+    private readonly AddonAnchorController anchorController;
     private readonly ExampleCommandRouter router;
     private readonly ExampleStateSyncService stateSync;
 
@@ -42,7 +43,8 @@ public sealed class Plugin : IDalamudPlugin
         IClientState clientState,
         IObjectTable objectTable,
         ITargetManager targetManager,
-        IDataManager dataManager)
+        IDataManager dataManager,
+        ITextureProvider textureProvider)
     {
         this.pluginInterface = pluginInterface;
         this.commandManager = commandManager;
@@ -51,12 +53,15 @@ public sealed class Plugin : IDalamudPlugin
         this.config = Configuration.LoadOrCreate(this.pluginInterface);
         this.benchmark = new BenchmarkService(log);
         var addonInspector = new AddonInspector(gameGui);
+        this.anchorController = new AddonAnchorController(gameGui);
+        var iconResourceHandler = new ExampleIconResourceHandler(textureProvider, dataManager);
         var sandboxStream = new ExampleSandboxStream(clientState, objectTable, targetManager, dataManager);
         var modelCache = new ExampleModelCache(dataManager, log);
 
         this.windows = new ShowcaseWindowHost(
             this.pluginInterface,
             webViewProvider,
+            iconResourceHandler,
             this.config.MaterialsBlurScale);
         this.peerWindow = new ImGuiInteropWindow(this.windows)
         {
@@ -64,11 +69,14 @@ public sealed class Plugin : IDalamudPlugin
         };
         this.router = new ExampleCommandRouter(
             this.pluginInterface,
+            this.framework,
+            gameGui,
             this.config,
             this.windows,
             this.peerWindow,
             this.benchmark,
             addonInspector,
+            this.anchorController,
             sandboxStream,
             modelCache);
         this.stateSync = new ExampleStateSyncService(this.windows, this.benchmark, sandboxStream, this.router);
@@ -159,6 +167,7 @@ public sealed class Plugin : IDalamudPlugin
 
     private void OnDraw()
     {
+        this.anchorController.Update(this.windows.AnchorWindow);
         this.stateSync.TickOnDraw();
         this.windowSystem.Draw();
     }

@@ -60,14 +60,17 @@ public sealed class Plugin : IDalamudPlugin
         });
 
         this.mainWindow.Ready += () => this.mainWindow.Navigate(entryUrl);
-        this.mainWindow.RegisterCommand("app.ping", _ => new { utc = DateTime.UtcNow.ToString("HH:mm:ss.fff") });
-        this.mainWindow.RegisterCommand("app.bump", _ =>
+        this.mainWindow.VisibilityChanged += visible => this.mainWindow.IsAudioMuted = !visible;
+        this.mainWindow.Bridge.RegisterCommand(
+            "app.ping",
+            _ => new { utc = DateTime.UtcNow.ToString("HH:mm:ss.fff") });
+        this.mainWindow.Bridge.RegisterCommand("app.bump", _ =>
         {
             var next = ++this.counter;
-            this.mainWindow.SetState("app.counter", new { count = next });
+            this.mainWindow.Bridge.SetState("app.counter", new { count = next });
             return new { count = next };
         });
-        this.mainWindow.SetState("app.counter", new { count = this.counter });
+        this.mainWindow.Bridge.SetState("app.counter", new { count = this.counter });
 
         this.commandManager.AddHandler(CommandName, new CommandInfo(this.OnCommand)
         {

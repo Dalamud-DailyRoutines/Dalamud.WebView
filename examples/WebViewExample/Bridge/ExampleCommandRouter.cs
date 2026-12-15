@@ -2,8 +2,10 @@ using System;
 using System.Numerics;
 using System.Text.Json;
 
+using Dalamud.Game.Text.SeStringHandling.Payloads;
 using Dalamud.Interface.WebView;
 using Dalamud.Plugin;
+using Dalamud.Plugin.Services;
 
 using WebViewExample.Services;
 using WebViewExample.Windows;
@@ -17,11 +19,14 @@ namespace WebViewExample.Bridge;
 internal sealed class ExampleCommandRouter
 {
     private readonly IDalamudPluginInterface pluginInterface;
+    private readonly IFramework framework;
+    private readonly IGameGui gameGui;
     private readonly Configuration config;
     private readonly ShowcaseWindowHost windows;
     private readonly ImGuiInteropWindow peerWindow;
     private readonly BenchmarkService benchmark;
     private readonly AddonInspector addonInspector;
+    private readonly AddonAnchorController anchorController;
     private readonly ExampleSandboxStream sandboxStream;
     private readonly ExampleModelCache modelCache;
 
@@ -37,29 +42,38 @@ internal sealed class ExampleCommandRouter
     /// Initializes a new instance of the <see cref="ExampleCommandRouter"/> class.
     /// </summary>
     /// <param name="pluginInterface">Plugin interface for configuration persistence.</param>
+    /// <param name="framework">Dalamud framework service for main-thread game calls.</param>
+    /// <param name="gameGui">Dalamud game GUI service for opening map links.</param>
     /// <param name="config">Persisted plugin configuration.</param>
     /// <param name="windows">Showcase WebView window host.</param>
     /// <param name="peerWindow">ImGui interoperability window.</param>
     /// <param name="benchmark">Benchmark service.</param>
     /// <param name="addonInspector">In-game addon visibility inspector.</param>
+    /// <param name="anchorController">Plugin-side addon anchor tracker.</param>
     /// <param name="sandboxStream">Live 3D sandbox binary serializer.</param>
     /// <param name="modelCache">Native Lumina model extractor.</param>
     public ExampleCommandRouter(
         IDalamudPluginInterface pluginInterface,
+        IFramework framework,
+        IGameGui gameGui,
         Configuration config,
         ShowcaseWindowHost windows,
         ImGuiInteropWindow peerWindow,
         BenchmarkService benchmark,
         AddonInspector addonInspector,
+        AddonAnchorController anchorController,
         ExampleSandboxStream sandboxStream,
         ExampleModelCache modelCache)
     {
         this.pluginInterface = pluginInterface;
+        this.framework = framework;
+        this.gameGui = gameGui;
         this.config = config;
         this.windows = windows;
         this.peerWindow = peerWindow;
         this.benchmark = benchmark;
         this.addonInspector = addonInspector;
+        this.anchorController = anchorController;
         this.sandboxStream = sandboxStream;
         this.modelCache = modelCache;
 
@@ -109,8 +123,8 @@ internal sealed class ExampleCommandRouter
 
     private void OnWindowCreated(string route, IWebWindow win)
     {
-        win.SetState(ExampleContracts.StateLocale, new { locale = this.config.Locale });
-        win.RegisterCommand(ExampleContracts.CmdSetLocale, payload =>
+        win.Bridge.SetState(ExampleContracts.StateLocale, new { locale = this.config.Locale });
+        win.Bridge.RegisterCommand(ExampleContracts.CmdSetLocale, payload =>
         {
             var next = payload.ValueKind == JsonValueKind.Object
                        && payload.TryGetProperty("locale", out var lp)
@@ -131,6 +145,9 @@ internal sealed class ExampleCommandRouter
             case ExampleContracts.RouteBridge:
                 this.WireBridgeWindow(win);
                 break;
+            case ExampleContracts.RouteGame:
+                this.WireGameWindow(win);
+                break;
             case ExampleContracts.RouteAnchor:
                 this.WireAnchorWindow(win);
                 break;
@@ -142,13 +159,13 @@ internal sealed class ExampleCommandRouter
 
     private void WireHubWindow(IWebWindow win)
     {
-        win.RegisterCommand(ExampleContracts.CmdHubAction, payload => this.HandleHubAction(win, payload));
-        win.SetState(ExampleContracts.StateHubStatus, this.BuildHubStatusPayload());
+        win.Bridge.RegisterCommand(ExampleContracts.CmdHubAction, payload => this.HandleHubAction(win, payload));
+        win.Bridge.SetState(ExampleContracts.StateHubStatus, this.BuildHubStatusPayload());
     }
 
     private void WireBridgeWindow(IWebWindow win)
     {
-        win.RegisterCommand(ExampleContracts.CmdPing, payload =>
+        win.Bridge.RegisterCommand(ExampleContracts.CmdPing, payload =>
         {
             if (payload.ValueKind == JsonValueKind.Object
                 && payload.TryGetProperty("fail", out var failProp)
@@ -170,21 +187,21 @@ internal sealed class ExampleCommandRouter
                 hostUtc = DateTime.UtcNow.ToString("HH:mm:ss.fff"),
             };
         });
-        win.RegisterCommand(ExampleContracts.CmdBumpCounter, _ =>
+        win.Bridge.RegisterCommand(ExampleContracts.CmdBumpCounter, _ =>
         {
             var next = ++this.ipcCounter;
-            win.SetState(ExampleContracts.StateCounter, new { count = next });
+            win.Bridge.SetState(ExampleContracts.StateCounter, new { count = next });
             return new { count = next };
         });
-        _ = win.Listen(ExampleContracts.EventEcho, payload => win.Emit(ExampleContracts.EventNotice, new
+        _ = win.Bridge.Listen(ExampleContracts.EventEcho, payload => win.Bridge.Emit(ExampleContracts.EventNotice, new
         {
             hostUtc = DateTime.UtcNow.ToString("HH:mm:ss"),
             echo = payload,
         }));
-        win.SetState(
+        win.Bridge.SetState(
             ExampleContracts.StateBridgeStreamConfig,
             new { rateHz = this.BridgeStreamRateHz, payloadBytes = this.BridgeStreamPayloadBytes });
-        win.RegisterCommand(ExampleContracts.CmdBridgeStreamConfig, payload =>
+        win.Bridge.RegisterCommand(ExampleContracts.CmdBridgeStreamConfig, payload =>
         {
             if (payload.ValueKind == JsonValueKind.Object)
             {
@@ -208,18 +225,18 @@ internal sealed class ExampleCommandRouter
                 rateHz = this.BridgeStreamRateHz,
                 payloadBytes = this.BridgeStreamPayloadBytes,
             };
-            win.SetState(ExampleContracts.StateBridgeStreamConfig, snapshot);
+            win.Bridge.SetState(ExampleContracts.StateBridgeStreamConfig, snapshot);
             return snapshot;
         });
-        win.SetState(ExampleContracts.StateCounter, new { count = this.ipcCounter });
+        win.Bridge.SetState(ExampleContracts.StateCounter, new { count = this.ipcCounter });
     }
 
     private void WireMaterialsWindow(IWebWindow win)
     {
-        win.SetState(
+        win.Bridge.SetState(
             ExampleContracts.StateMaterialsConfig,
             new { blurScale = this.windows.MaterialsBlurScale });
-        win.RegisterCommand(ExampleContracts.CmdSetMaterialsBlurScale, payload =>
+        win.Bridge.RegisterCommand(ExampleContracts.CmdSetMaterialsBlurScale, payload =>
         {
             var scale = payload.ValueKind == JsonValueKind.Object
                         && payload.TryGetProperty("value", out var vp)
@@ -233,9 +250,40 @@ internal sealed class ExampleCommandRouter
         });
     }
 
+    private void WireGameWindow(IWebWindow win)
+    {
+        win.Bridge.RegisterCommand(ExampleContracts.CmdOpenMap, async payload =>
+        {
+            if (payload.ValueKind != JsonValueKind.Object)
+                return new { opened = false };
+
+            var territoryId = payload.TryGetProperty("territoryId", out var tp) && tp.ValueKind == JsonValueKind.Number
+                ? tp.GetUInt32()
+                : 0u;
+            var mapId = payload.TryGetProperty("mapId", out var mp) && mp.ValueKind == JsonValueKind.Number
+                ? mp.GetUInt32()
+                : 0u;
+            var x = payload.TryGetProperty("x", out var xp) && xp.ValueKind == JsonValueKind.Number
+                ? (float)xp.GetDouble()
+                : 0f;
+            var z = payload.TryGetProperty("z", out var zp) && zp.ValueKind == JsonValueKind.Number
+                ? (float)zp.GetDouble()
+                : 0f;
+            if (territoryId == 0 || mapId == 0)
+                return new { opened = false };
+
+            var opened = await this.framework.RunOnFrameworkThread(
+                () => this.gameGui.OpenMapWithMapLink(new MapLinkPayload(territoryId, mapId, x, z)));
+            return new { opened };
+        });
+    }
+
     private void WireAnchorWindow(IWebWindow win)
     {
-        win.RegisterCommand(ExampleContracts.CmdAnchor, payload =>
+        win.Bridge.SetState(
+            ExampleContracts.StateAnchorStatus,
+            new { addon = this.anchorController.ActiveAddonName });
+        win.Bridge.RegisterCommand(ExampleContracts.CmdAnchor, payload =>
         {
             var addon = payload.ValueKind == JsonValueKind.Object
                         && payload.TryGetProperty("addon", out var ap)
@@ -244,7 +292,7 @@ internal sealed class ExampleCommandRouter
                 : null;
             if (string.IsNullOrWhiteSpace(addon) || addon == "clear")
             {
-                win.ClearAddonAnchor();
+                this.anchorController.Detach(win);
                 return new { anchored = false, addon = (string?)null };
             }
 
@@ -256,19 +304,19 @@ internal sealed class ExampleCommandRouter
                 : null;
             var point = ptName switch
             {
-                "TopRight" => WebAddonAnchorPoint.TopRight,
-                "BottomLeft" => WebAddonAnchorPoint.BottomLeft,
-                "BottomRight" => WebAddonAnchorPoint.BottomRight,
-                _ => WebAddonAnchorPoint.TopLeft,
+                "TopRight" => ExampleAnchorPoint.TopRight,
+                "BottomLeft" => ExampleAnchorPoint.BottomLeft,
+                "BottomRight" => ExampleAnchorPoint.BottomRight,
+                _ => ExampleAnchorPoint.TopLeft,
             };
             var offset = point switch
             {
-                WebAddonAnchorPoint.TopRight => new Vector2(10f, 0f),
-                WebAddonAnchorPoint.BottomLeft => new Vector2(0f, 10f),
-                WebAddonAnchorPoint.BottomRight => new Vector2(10f, 10f),
+                ExampleAnchorPoint.TopRight => new Vector2(10f, 0f),
+                ExampleAnchorPoint.BottomLeft => new Vector2(0f, 10f),
+                ExampleAnchorPoint.BottomRight => new Vector2(10f, 10f),
                 _ => new Vector2(-(win.Size?.X ?? 460f) - 10f, 0f),
             };
-            win.AnchorToAddon(addon, offset, point);
+            this.anchorController.Attach(win, addon, point, offset);
             return new { anchored = true, addon };
         });
     }
@@ -276,7 +324,7 @@ internal sealed class ExampleCommandRouter
     private void WireSandboxWindow(IWebWindow win)
     {
         win.Ready += () => this.sandboxStream.InvalidateMapCache();
-        win.RegisterCommand(ExampleContracts.CmdSandboxConfig, payload =>
+        win.Bridge.RegisterCommand(ExampleContracts.CmdSandboxConfig, payload =>
         {
             var range = payload.ValueKind == JsonValueKind.Object
                         && payload.TryGetProperty("range", out var rp)
@@ -291,7 +339,7 @@ internal sealed class ExampleCommandRouter
             this.sandboxStream.SetLimits(range, cap);
             return new { range = this.sandboxStream.MaxRange, maxEntities = this.sandboxStream.MaxEntityLimit };
         });
-        win.RegisterCommand(ExampleContracts.CmdSandboxModel, payload =>
+        win.Bridge.RegisterCommand(ExampleContracts.CmdSandboxModel, payload =>
         {
             var modelCharaId = payload.ValueKind == JsonValueKind.Object
                                && payload.TryGetProperty("modelCharaId", out var mp)
@@ -349,7 +397,7 @@ internal sealed class ExampleCommandRouter
                 break;
         }
 
-        hubWindow.SetState(ExampleContracts.StateHubStatus, this.BuildHubStatusPayload());
+        hubWindow.Bridge.SetState(ExampleContracts.StateHubStatus, this.BuildHubStatusPayload());
         return new { ok = true };
     }
 

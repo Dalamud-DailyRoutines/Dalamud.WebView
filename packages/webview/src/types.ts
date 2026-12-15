@@ -10,6 +10,7 @@ export interface DalamudExternalStore<T> {
 
 export interface DalamudWindowState {
   readonly isOpen: boolean;
+  readonly isVisible: boolean;
   readonly isTopMost: boolean;
   readonly isPinned: boolean;
   readonly isClickthrough: boolean;
@@ -21,7 +22,7 @@ export interface DalamudWindowState {
   readonly isFocused: boolean;
   readonly isExternalViewport: boolean;
   readonly isDevToolsOpen?: boolean;
-  readonly addonAnchor?: string | null;
+  readonly isAudioMuted?: boolean;
   readonly width?: number;
   readonly height?: number;
   readonly minWidth?: number;
@@ -125,20 +126,6 @@ export interface DalamudThemeApi {
   subscribe: (listener: (theme: DalamudThemeTokens) => void) => () => void;
 }
 
-export interface DalamudIconUrlOptions {
-  hq?: boolean;
-  hr?: boolean;
-}
-
-export interface DalamudAssetsApi {
-  iconUrl: (iconId: number, options?: DalamudIconUrlOptions) => string;
-}
-
-export interface DalamudGameApi {
-  linkItem: (itemId: number, hq?: boolean) => void;
-  openMap: (territoryId: number, mapId: number, x: number, z: number) => void;
-}
-
 export interface DalamudRuntimeApi {
   readonly version: number;
   readonly CommandError: new (
@@ -151,8 +138,7 @@ export interface DalamudRuntimeApi {
   readonly state: DalamudStateApi;
   readonly stream: DalamudStreamApi;
   readonly theme: DalamudThemeApi;
-  readonly assets: DalamudAssetsApi;
-  readonly game: DalamudGameApi;
+  readonly resourceUrl: (path: string) => string;
   channel: <T = unknown>(
     channel: string,
     options?: DalamudChannelOptions<T>,

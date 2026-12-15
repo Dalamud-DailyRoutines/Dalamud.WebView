@@ -26,6 +26,7 @@ internal static class ExampleContracts
     public const string CmdAnchor = "example.anchor";
     public const string CmdSandboxConfig = "example.sandbox.config";
     public const string CmdSandboxModel = "example.sandbox.model";
+    public const string CmdOpenMap = "game.openMap";
 
     public const string EventEcho = "example.echo";
     public const string EventNotice = "example.notice";
@@ -35,6 +36,7 @@ internal static class ExampleContracts
     public const string StateMaterialsConfig = "example.materials.config";
     public const string StateCounter = "example.counter";
     public const string StateBridgeStreamConfig = "example.bridge.streamConfig";
+    public const string StateAnchorStatus = "example.anchor.status";
     public const string StateSandboxMeta = "example.sandbox.meta";
 
     public const string StreamMetrics = "example.metrics";

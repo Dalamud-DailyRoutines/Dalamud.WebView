@@ -1,7 +1,6 @@
 import type {
   DalamudChannelApi,
   DalamudChannelOptions,
-  DalamudIconUrlOptions,
   DalamudRuntimeApi,
   DalamudThemeTokens,
   DalamudWindowApi,
@@ -10,6 +9,7 @@ import type {
 
 export const FALLBACK_WINDOW_STATE: DalamudWindowState = Object.freeze({
   isOpen: true,
+  isVisible: true,
   isTopMost: false,
   isPinned: false,
   isClickthrough: false,
@@ -21,7 +21,7 @@ export const FALLBACK_WINDOW_STATE: DalamudWindowState = Object.freeze({
   isFocused: false,
   isExternalViewport: false,
   isDevToolsOpen: false,
-  addonAnchor: null,
+  isAudioMuted: false,
 });
 
 export const FALLBACK_THEME_TOKENS: DalamudThemeTokens = Object.freeze({
@@ -53,6 +53,15 @@ export function getCurrentWindow(): DalamudWindowApi | undefined {
 export function getWindowSnapshot(): DalamudWindowState {
   const win = getCurrentWindow();
   return win ? win.getSnapshot() : FALLBACK_WINDOW_STATE;
+}
+
+export function getWindowVisibilitySnapshot(): boolean {
+  const snap = getWindowSnapshot();
+  return snap.isVisible ?? snap.isOpen;
+}
+
+export function getWindowFocusSnapshot(): boolean {
+  return getWindowSnapshot().isFocused;
 }
 
 export function subscribeWindow(listener: () => void): () => void {
@@ -114,23 +123,13 @@ export function channel<T = unknown>(
   });
 }
 
-export function iconUrl(iconId: number, options?: DalamudIconUrlOptions): string {
+export function resourceUrl(path: string): string {
   const runtime = getDalamud();
-  if (runtime?.assets) {
-    return runtime.assets.iconUrl(iconId, options);
+  if (runtime?.resourceUrl) {
+    return runtime.resourceUrl(path);
   }
-  const q: string[] = [];
-  if (options?.hq) q.push('hq=1');
-  if (options?.hr !== false) q.push('hr=1');
-  return `https://dalamud.local/icon/${Math.max(0, Number(iconId) || 0)}${q.length ? `?${q.join('&')}` : ''}`;
-}
-
-export function linkItem(itemId: number, hq = false): void {
-  getDalamud()?.game?.linkItem(itemId, hq);
-}
-
-export function openMap(territoryId: number, mapId: number, x: number, z: number): void {
-  getDalamud()?.game?.openMap(territoryId, mapId, x, z);
+  const clean = String(path || '').replace(/^\/+/, '');
+  return `https://dalamud.local/res/${clean}`;
 }
 
 export type * from './types';

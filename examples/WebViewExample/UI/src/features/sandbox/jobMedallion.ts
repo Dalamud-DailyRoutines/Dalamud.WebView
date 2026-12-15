@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { iconUrl } from '@dalamud-dr/webview';
+import { resourceUrl } from '@dalamud-dr/webview';
 
 export type JobRoleKind = 'tank' | 'healer' | 'dps' | 'other';
 
@@ -147,7 +147,7 @@ function getJobTexture(jobId: number, roleHint?: number): THREE.CanvasTexture {
       drawBadgeCanvas(ctx, size, info, img);
       tex.needsUpdate = true;
     };
-    img.src = iconUrl(62100 + jobId, { hr: true });
+    img.src = resourceUrl(`icons/${62100 + jobId}?hr=1`);
   }
 
   return tex;

@@ -46,7 +46,7 @@ internal sealed class ExampleStateSyncService
     public void TickOnDraw()
     {
         var nowMs = Environment.TickCount64;
-        if (this.windows.BridgeWindow is { IsOpen: true } bridge)
+        if (this.windows.BridgeWindow is { IsVisible: true } bridge)
         {
             var rateHz = this.router.BridgeStreamRateHz;
             var payloadBytes = this.router.BridgeStreamPayloadBytes;
@@ -72,29 +72,29 @@ internal sealed class ExampleStateSyncService
                 if (payloadBytes > 16)
                     this.streamMetricsBuffer[payloadBytes - 1] = (byte)(this.streamFrameCounter & 0xFF);
 
-                bridge.PublishStream(ExampleContracts.StreamMetrics, this.streamMetricsBuffer);
+                bridge.Bridge.PublishStream(ExampleContracts.StreamMetrics, this.streamMetricsBuffer);
             }
         }
 
-        if (this.windows.SandboxWindow is { IsOpen: true } sandbox && nowMs - this.lastSandboxTickMs >= 33)
+        if (this.windows.SandboxWindow is { IsVisible: true } sandbox && nowMs - this.lastSandboxTickMs >= 33)
         {
             this.lastSandboxTickMs = nowMs;
-            sandbox.PublishStream(ExampleContracts.StreamSandbox, this.sandboxStream.BuildPacket());
+            sandbox.Bridge.PublishStream(ExampleContracts.StreamSandbox, this.sandboxStream.BuildPacket());
             if (this.sandboxStream.TryGetUpdatedMapPacket(out var mapPacket))
-                sandbox.PublishStream(ExampleContracts.StreamSandboxMap, mapPacket);
+                sandbox.Bridge.PublishStream(ExampleContracts.StreamSandboxMap, mapPacket);
 
             if (nowMs - this.lastSandboxMetaTickMs >= 250)
             {
                 this.lastSandboxMetaTickMs = nowMs;
                 if (this.sandboxStream.TryGetUpdatedMeta(out var meta))
-                    sandbox.SetState(ExampleContracts.StateSandboxMeta, meta);
+                    sandbox.Bridge.SetState(ExampleContracts.StateSandboxMeta, meta);
             }
         }
 
-        if (this.windows.HubWindow is { IsOpen: true } hub && nowMs - this.lastHubTickMs >= 250)
+        if (this.windows.HubWindow is { IsVisible: true } hub && nowMs - this.lastHubTickMs >= 250)
         {
             this.lastHubTickMs = nowMs;
-            hub.SetState(ExampleContracts.StateHubStatus, this.router.BuildHubStatusPayload());
+            hub.Bridge.SetState(ExampleContracts.StateHubStatus, this.router.BuildHubStatusPayload());
         }
     }
 }
