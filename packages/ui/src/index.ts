@@ -1,8 +1,17 @@
 export { Badge, badgeVariants, type BadgeProps } from './components/badge';
 export { Button, buttonVariants, type ButtonProps } from './components/button';
+export { ColorPicker, type ColorPickerProps } from './components/color-picker';
 export { Input, type InputProps } from './components/input';
+export { Popover, type PopoverProps } from './components/popover';
+export {
+  SegmentedControl,
+  type SegmentedControlProps,
+  type SegmentedOption,
+} from './components/segmented-control';
+export { Select, type SelectOption, type SelectProps } from './components/select';
 export { Slider, type SliderProps } from './components/slider';
 export { Surface, type SurfaceMaterial, type SurfaceProps } from './components/surface';
+export { Switch, type SwitchProps } from './components/switch';
 export {
   DEFAULT_WINDOW_SHELL_LABELS,
   WindowShell,

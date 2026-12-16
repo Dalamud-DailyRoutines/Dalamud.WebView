@@ -21,15 +21,15 @@ export interface SurfaceProps extends HTMLMotionProps<'div'> {
 
 const MATERIAL_STYLES: Record<SurfaceMaterial, string> = {
   acrylic:
-    'rounded-[14px] border border-white/18 bg-[rgba(18,20,28,0.52)] text-[#f4f6fb]',
+    'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-acrylic)] text-[color:var(--ui-text)]',
   glass:
-    'rounded-[16px] border border-white/40 bg-[rgba(255,255,255,0.08)] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.65)]',
+    'rounded-[calc(var(--ui-radius-shell)+2px)] border border-white/40 bg-[color:var(--ui-surface-glass)] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.65)]',
   gaussian:
-    'rounded-[14px] border border-white/22 bg-[rgba(24,28,40,0.34)] text-[#f4f6fb]',
+    'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-gaussian)] text-[color:var(--ui-text)]',
   solid:
     'rounded-[11px] border border-[#dfd8cc] bg-[#faf9f5] text-[#221f1c]',
   passthrough:
-    'rounded-[14px] border-[1.5px] border-dashed border-white/60 bg-transparent text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.88)]',
+    'rounded-[var(--ui-radius-shell)] border-[1.5px] border-dashed border-white/60 bg-transparent text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.88)]',
 };
 
 export function Surface({

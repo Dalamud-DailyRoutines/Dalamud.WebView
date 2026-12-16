@@ -18,7 +18,7 @@ export const buttonVariants = cva(
           'rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90',
         pill: 'rounded-full bg-white/14 text-[#e9ecf6] hover:bg-white/22',
         pillActive: 'rounded-full bg-accent text-white shadow-[0_0_12px_rgba(216,92,121,0.45)]',
-        pillBlue: 'rounded-full bg-primary text-white shadow-[0_0_12px_rgba(59,120,231,0.45)]',
+        pillBlue: 'rounded-full bg-[color:var(--ui-accent)] text-white shadow-[0_0_12px_var(--ui-accent-glow)] hover:bg-[color:var(--ui-accent-hover)]',
       },
       size: {
         xs: 'h-6 px-2.5 text-[11px]',

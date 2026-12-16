@@ -1,0 +1,74 @@
+import { motion } from 'motion/react';
+import { useId } from 'react';
+import { SPRING_SNAPPY, syncDalamudRegions } from '../motion';
+import { cn } from '../utils';
+
+export interface SegmentedOption<T extends string> {
+  readonly value: T;
+  readonly label: string;
+  readonly disabled?: boolean;
+}
+
+export interface SegmentedControlProps<T extends string> {
+  value: T;
+  options: readonly SegmentedOption<T>[];
+  onValueChange: (value: T) => void;
+  size?: 'xs' | 'sm';
+  disabled?: boolean;
+  className?: string;
+}
+
+export function SegmentedControl<T extends string>({
+  value,
+  options,
+  onValueChange,
+  size = 'sm',
+  disabled = false,
+  className,
+}: SegmentedControlProps<T>) {
+  const layoutGroupId = useId();
+
+  return (
+    <div
+      role="tablist"
+      data-dalamud-interactive=""
+      className={cn(
+        'inline-flex shrink-0 items-center gap-0.5 rounded-full border border-white/16 bg-[color:var(--ui-surface-control)] p-0.5',
+        disabled && 'pointer-events-none opacity-45',
+        className,
+      )}
+    >
+      {options.map((opt) => {
+        const active = opt.value === value;
+        const optDisabled = disabled || opt.disabled;
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            disabled={optDisabled}
+            data-dalamud-interactive=""
+            onClick={() => onValueChange(opt.value)}
+            className={cn(
+              'relative cursor-pointer select-none rounded-full font-medium whitespace-nowrap transition-colors focus-visible:outline-none',
+              size === 'xs' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1 text-xs',
+              active ? 'text-white' : 'text-[color:var(--ui-text-muted)] hover:text-white',
+              optDisabled && 'pointer-events-none opacity-45',
+            )}
+          >
+            {active && (
+              <motion.span
+                layoutId={layoutGroupId}
+                transition={SPRING_SNAPPY}
+                onAnimationComplete={() => syncDalamudRegions()}
+                className="pointer-events-none absolute inset-0 rounded-full border border-white/35 bg-[color:var(--ui-accent)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_2px_10px_var(--ui-accent-glow)]"
+              />
+            )}
+            <span className="relative z-10">{opt.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

@@ -28,7 +28,10 @@ ui-style
 
 ### `shell.layout`
 - `shell.layout.grid-12-24`: Body uses an `@container` CSS grid with 12 columns (default) for simple views or 24
-  columns (`gridCols={24}`) for dense dashboards and multi-pane inspectors.
+  columns (`gridCols={24}`) for dense dashboards and multi-pane inspectors; inner card grids must also use 12/24
+  spans (`grid-cols-12` with `col-span-*`) instead of ad-hoc arbitrary column counts.
+- `shell.layout.autospace`: Root text sets `text-autospace: normal;` for automatic CJK/Latin spacing; code blocks and
+  `.font-mono` tables set `text-autospace: no-autospace;`.
 - `shell.layout.no-bleed-scroll`: Root viewports (`html`, `body`, `#root`) are transparent and `overflow: hidden`.
   Place `overflow-y-auto` inside individual `min-h-0` `<Surface>` cards rather than scrolling the outer grid body,
   so DX11 blur regions never bleed under the header or footer.
@@ -72,7 +75,18 @@ ui-style
 
 ### `controls.primitives`
 - `controls.primitives.shared-ui`: Compose interfaces from `@dalamud-dr/ui` primitives (`WindowShell`, `Surface`,
-  `Badge`, `Button`, `Input`, `Slider`) and semantic Tailwind tokens instead of ad-hoc inline button or card styles.
+  `Badge`, `Button`, `Input`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`) and semantic
+  CSS theme tokens (`--ui-*`) instead of raw native `<select>` elements or ad-hoc inline button styles.
+- `controls.primitives.liquid-glass-active`: Keep tracks muted and apply Liquid Glass spring thumbs/capsules to active
+  controls (`Switch`, `SegmentedControl`) rather than turning every static surface into high-refraction glass.
+
+### `controls.theme`
+- `controls.theme.css-tokens-first`: Built-in and shared UI read semantic `--ui-*` CSS variables (`--ui-accent`,
+  `--ui-surface-acrylic`, `--ui-surface-gaussian`, `--ui-text`, `--ui-border`, `--ui-radius-shell`), projected by the
+  host from the global WebUI theme onto both WebViews and ImGui.
+- `controls.theme.plugin-opt-out`: Global host theme styles are injected via a low-priority stylesheet; plugins can opt
+  out completely with `WebWindowOptions { FollowGlobalTheme = false }` or scope an isolated subtree via
+  `data-dalamud-theme-scope="isolated"` / local `:root` `--ui-*` overrides.
 
 ### `controls.interaction`
 - `controls.interaction.hit-testing`: Mark interactive controls inside drag or click-through zones with
@@ -118,5 +132,5 @@ ui-style
 | :--- | :--- | :--- | :--- |
 | `shell` | `chrome`, `layout` | `WindowShell`, `dalamud-ui.css` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
 | `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `WindowShellLabels` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `WindowShellLabels` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
 | `runtime` | `bridge`, `lifecycle`, `assets` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |
