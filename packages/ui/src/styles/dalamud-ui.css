@@ -1,39 +1,6 @@
 @import "tailwindcss";
 @source "..";
-
-:root {
-  --ui-accent: #3b78e7;
-  --ui-accent-hover: #538df5;
-  --ui-accent-soft: rgba(59, 120, 231, 0.24);
-  --ui-accent-glow: rgba(59, 120, 231, 0.45);
-  --ui-surface-acrylic: rgba(18, 20, 28, 0.56);
-  --ui-surface-gaussian: rgba(24, 28, 40, 0.34);
-  --ui-surface-glass: rgba(255, 255, 255, 0.08);
-  --ui-surface-control: rgba(12, 15, 24, 0.52);
-  --ui-surface-card: rgba(255, 255, 255, 0.04);
-  --ui-surface-card-hover: rgba(255, 255, 255, 0.1);
-  --ui-surface-popover: rgba(18, 21, 31, 0.94);
-  --ui-secondary: rgba(255, 255, 255, 0.14);
-  --ui-secondary-foreground: #e9ecf6;
-  --ui-text: #f4f6fb;
-  --ui-text-muted: #a7b4cc;
-  --ui-border: rgba(255, 255, 255, 0.18);
-  --ui-scrollbar-thumb: rgba(255, 255, 255, 0.22);
-  --ui-radius-shell: 14px;
-  --ui-radius-control: 8px;
-  --ui-blur-scale: 1;
-}
-
-:root[data-dalamud-theme="light"] {
-  --ui-surface-glass: rgba(255, 255, 255, 0.55);
-  --ui-surface-control: rgba(255, 255, 255, 0.78);
-  --ui-surface-card: rgba(255, 255, 255, 0.56);
-  --ui-surface-card-hover: rgba(15, 23, 42, 0.08);
-  --ui-surface-popover: rgba(248, 250, 255, 0.96);
-  --ui-secondary: rgba(15, 23, 42, 0.09);
-  --ui-secondary-foreground: #1e293b;
-  --ui-scrollbar-thumb: rgba(15, 23, 42, 0.26);
-}
+@custom-variant dark (&:where([data-dalamud-theme="dark"], [data-dalamud-theme="dark"] *));
 
 [data-dalamud-theme-scope="isolated"] {
   --ui-accent: #3b78e7;
@@ -53,6 +20,8 @@
   --ui-text-muted: #a7b4cc;
   --ui-border: rgba(255, 255, 255, 0.18);
   --ui-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+  --ui-destructive-bg: rgba(239, 68, 68, 0.24);
+  --ui-destructive-text: #fecdd3;
   --ui-radius-shell: 14px;
   --ui-radius-control: 8px;
   --ui-blur-scale: 1;
@@ -99,6 +68,49 @@
 }
 
 @layer base {
+  :root {
+    --ui-accent: #3b78e7;
+    --ui-accent-hover: #538df5;
+    --ui-accent-soft: rgba(59, 120, 231, 0.24);
+    --ui-accent-glow: rgba(59, 120, 231, 0.45);
+    --ui-surface-acrylic: rgba(18, 20, 28, 0.56);
+    --ui-surface-gaussian: rgba(24, 28, 40, 0.34);
+    --ui-surface-glass: rgba(255, 255, 255, 0.08);
+    --ui-surface-control: rgba(12, 15, 24, 0.52);
+    --ui-surface-card: rgba(255, 255, 255, 0.04);
+    --ui-surface-card-hover: rgba(255, 255, 255, 0.1);
+    --ui-surface-popover: rgba(18, 21, 31, 0.94);
+    --ui-secondary: rgba(255, 255, 255, 0.14);
+    --ui-secondary-foreground: #e9ecf6;
+    --ui-text: #f4f6fb;
+    --ui-text-muted: #a7b4cc;
+    --ui-border: rgba(255, 255, 255, 0.18);
+    --ui-scrollbar-thumb: rgba(255, 255, 255, 0.22);
+    --ui-destructive-bg: rgba(239, 68, 68, 0.24);
+    --ui-destructive-text: #fecdd3;
+    --ui-radius-shell: 14px;
+    --ui-radius-control: 8px;
+    --ui-blur-scale: 1;
+  }
+
+  :root[data-dalamud-theme="light"] {
+    --ui-surface-acrylic: rgba(244, 246, 252, 0.78);
+    --ui-surface-gaussian: rgba(250, 251, 255, 0.66);
+    --ui-surface-glass: rgba(255, 255, 255, 0.55);
+    --ui-surface-control: rgba(255, 255, 255, 0.78);
+    --ui-surface-card: rgba(255, 255, 255, 0.56);
+    --ui-surface-card-hover: rgba(15, 23, 42, 0.08);
+    --ui-surface-popover: rgba(248, 250, 255, 0.96);
+    --ui-secondary: rgba(15, 23, 42, 0.09);
+    --ui-secondary-foreground: #1e293b;
+    --ui-text: #111827;
+    --ui-text-muted: rgba(71, 85, 105, 0.9);
+    --ui-border: rgba(15, 23, 42, 0.16);
+    --ui-scrollbar-thumb: rgba(15, 23, 42, 0.26);
+    --ui-destructive-bg: rgba(220, 38, 38, 0.14);
+    --ui-destructive-text: #b91c1c;
+  }
+
   html,
   body,
   #root {
