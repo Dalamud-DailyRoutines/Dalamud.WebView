@@ -9,8 +9,11 @@ TypeScript SDK, starter scaffold, 7-window reference plugin, and migration guide
 ```text
 Dalamud.WebView
 |-- packages/webview/          # @dalamud-dr/webview TypeScript + React Hooks SDK
+|-- packages/ui/               # @dalamud-dr/ui shared primitives, Surface, WindowShell, tokens
 |-- templates/basic/           # Minimal 1-window starter scaffold (UI -> UIRoot, Bridge RPC, auto-mute)
 |-- examples/WebViewExample/   # 7-window showcase covering Chrome, DX11 Materials, Bridge, Game, Anchor & 3D
+|-- UI-STYLE.md                # UI & layout conventions specification (English)
+|-- UI-STYLE.zh-CN.md          # UI & layout conventions specification (Simplified Chinese)
 |-- MIGRATION.md               # Tree-indexed migration & architecture guide (English)
 `-- MIGRATION.zh-CN.md         # Tree-indexed migration & architecture guide (Simplified Chinese)
 ```
@@ -46,4 +49,5 @@ Dalamud.WebView
 
 ## Documentation
 
+- [UI-STYLE.md](UI-STYLE.md) ([简体中文](UI-STYLE.zh-CN.md)): `shell`, `materials`, `controls`, and `runtime` conventions for consistent DX11 overlays backed by `@dalamud-dr/ui`.
 - [MIGRATION.md](MIGRATION.md) ([简体中文](MIGRATION.zh-CN.md)): `UI`/`UIRoot` conventions, window sizing presets (`WebWindowSizes`), layout persistence (`RememberLayout`), lifecycle hooks, `IWebWindow.Bridge` rules, custom `RegisterResourceHandler`, plugin-side addon anchoring, ImGui mapping table, and legacy Dalamud reflection fallback.

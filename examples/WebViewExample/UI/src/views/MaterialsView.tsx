@@ -1,14 +1,19 @@
+import {
+  Badge,
+  Button,
+  Slider,
+  SPRING_FOLD,
+  STAGGER_ITEM,
+  Surface,
+  type SurfaceMaterial,
+  syncDalamudRegions,
+} from '@dalamud-dr/ui';
 import { invoke } from '@dalamud-dr/webview';
 import { useDalamudChannel, useDalamudWindow } from '@dalamud-dr/webview/react';
 import { motion } from 'motion/react';
 import { useEffect, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { Surface, type SurfaceMaterial } from '@/components/ui/surface';
 import { WindowShell } from '@/components/ui/window-shell';
 import { useI18n } from '@/i18n/useI18n';
-import { SPRING_FOLD, STAGGER_ITEM, syncDalamudRegions } from '@/lib/motion';
 
 type MaterialKey = 'passthrough' | 'glass' | 'acrylic' | 'gaussian';
 

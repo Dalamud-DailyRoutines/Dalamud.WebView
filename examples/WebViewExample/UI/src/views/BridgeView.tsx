@@ -1,13 +1,10 @@
+import { Badge, Button, SPRING_SNAPPY, STAGGER_ITEM, Surface } from '@dalamud-dr/ui';
 import { channel, emit, invoke } from '@dalamud-dr/webview';
 import { useDalamudChannel, useDalamudEvent } from '@dalamud-dr/webview/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Surface } from '@/components/ui/surface';
 import { WindowShell } from '@/components/ui/window-shell';
 import { useI18n } from '@/i18n/useI18n';
-import { SPRING_SNAPPY, STAGGER_ITEM } from '@/lib/motion';
 
 interface MetricsSample {
   fps: number;

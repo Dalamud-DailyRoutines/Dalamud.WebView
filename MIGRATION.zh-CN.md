@@ -111,16 +111,17 @@ win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
 ## 4. ui
 
 ### WindowShell 与无溢出滚动规范
-- 采用三段式浮动外壳（[window-shell.tsx](examples/WebViewExample/UI/src/components/ui/window-shell.tsx)）：可拖拽 `acrylic` Header、自适应 `overflow-hidden` Body 网格、带 SE 缩放手柄的 Footer，折叠时保留 `[data-dalamud-passthrough]`。
+- 完整设计规则矩阵（`shell`、`materials`、`controls`、`runtime`）请参阅 [UI-STYLE.zh-CN.md](UI-STYLE.zh-CN.md)。
+- 采用三段式浮动外壳（[window-shell.tsx](packages/ui/src/components/window-shell.tsx)）：可拖拽 `acrylic` Header、自适应 `overflow-hidden` Body 网格、带 SE 缩放手柄的 Footer，折叠时保留 `[data-dalamud-passthrough]`。
 - **关键防穿模约束**：保持 Body 为 `overflow-hidden` 并配合 `min-h-0` 网格轨道，确保 DX11 `<Surface>` 卡片严格被裁剪在 `[header.bottom, footer.top]` 范围内。禁止把多个 `<Surface>` 放进外层滚动 Body；需要滚动的列表应在**单张卡片 `<Surface>` 内部**使用 `overflow-y-auto`。
 
 ### 浮窗响应式断点与 12 / 24 栏网格
-- 断点定义于 [dalamud-ui.css](examples/WebViewExample/UI/src/styles/dalamud-ui.css)：`xs: 360px`、`sm: 480px`、`md: 640px`、`lg: 800px`、`xl: 1024px`。
+- 断点定义于 [dalamud-ui.css](packages/ui/src/styles/dalamud-ui.css)：`xs: 360px`、`sm: 480px`、`md: 640px`、`lg: 800px`、`xl: 1024px`。
 - 简单页面采用 `grid-cols-12`（如 [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx)、[MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx)），高密度多栏页面采用 `grid-cols-24`（如 [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx)、[BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx)、[GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx)）。
 - 次要工具栏胶囊按钮建议在小于 `md` 或 `lg` 时收入 `WindowShell` 的 `headerOverflow` 折叠面板。
 
 ### DX11 材质、声明式指令与动效同步
-使用 `<Surface material="...">`（[surface.tsx](examples/WebViewExample/UI/src/components/ui/surface.tsx)）及声明式 `data-dalamud-*` 属性：
+使用 `<Surface material="...">`（[surface.tsx](packages/ui/src/components/surface.tsx)）及声明式 `data-dalamud-*` 属性：
 
 - **内置材质**：
   - `acrylic`：多 Pass Kawase 模糊与微弱噪点纹理（主面板、Header）。
@@ -130,7 +131,7 @@ win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
   - `passthrough`：透明穿透开窗（`data-dalamud-passthrough`），将点击与视角拖拽直接透传给游戏。
   - 自定义着色器：注入 `IBackdropEffectService`，通过 `RegisterShader("myShader", pixelShaderBytecode)` 注册编译后的 `ps_5_0` DXBC 像素着色器，并在 DOM 中指定 `data-dalamud-material="myShader"`。
 - **交互指令**：`data-dalamud-drag`、`data-dalamud-resize="se"`、`data-dalamud-interactive`（即便窗口 `IsClickthrough = true` 仍保留该区域可点击）、`data-dalamud-no-drag`。
-- **动效区域同步**：在带弹簧动画的 `<Surface>` 上绑定 `onUpdate={syncDalamudRegions}` 与 `onAnimationComplete={syncDalamudRegions}`（[motion.ts](examples/WebViewExample/UI/src/lib/motion.ts)），让 DX11 模糊区域实时跟随卡片位移缩放。
+- **动效区域同步**：在带弹簧动画的 `<Surface>` 上绑定 `onUpdate={syncDalamudRegions}` 与 `onAnimationComplete={syncDalamudRegions}`（[motion.ts](packages/ui/src/motion.ts)），让 DX11 模糊区域实时跟随卡片位移缩放。
 
 ---
 
@@ -149,7 +150,7 @@ win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
 
 | ImGui 写法 | WebView 对应写法 | 参考实现 |
 | :--- | :--- | :--- |
-| `Window` + `WindowSystem` | `IWebWindow` + `<WindowShell>` | [ShowcaseWindowHost.cs](examples/WebViewExample/Windows/ShowcaseWindowHost.cs), [window-shell.tsx](examples/WebViewExample/UI/src/components/ui/window-shell.tsx) |
+| `Window` + `WindowSystem` | `IWebWindow` + `<WindowShell>` | [ShowcaseWindowHost.cs](examples/WebViewExample/Windows/ShowcaseWindowHost.cs), [window-shell.tsx](packages/ui/src/components/window-shell.tsx) |
 | `DrawConditions` / `IsOpen` | `Opened` / `Closed` / `VisibilityChanged` / `IsVisible` | [ExampleStateSyncService.cs](examples/WebViewExample/Bridge/ExampleStateSyncService.cs) |
 | `ImGui.BeginChild` / 分栏 | CSS Grid（`grid-cols-12` / `grid-cols-24`）+ `<Surface>` | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx) |
 | `ImGui.Button` / `Checkbox` / `Slider` | shadcn `<Button>`、胶囊开关、`<Slider>`、`<Input>` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |

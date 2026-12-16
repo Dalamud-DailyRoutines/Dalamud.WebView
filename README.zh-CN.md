@@ -9,8 +9,11 @@
 ```text
 Dalamud.WebView
 |-- packages/webview/          # @dalamud-dr/webview TypeScript 与 React Hooks SDK
+|-- packages/ui/               # @dalamud-dr/ui 公共基础组件、Surface、WindowShell 与浮窗令牌
 |-- templates/basic/           # 最小单窗口入门模板（UI -> UIRoot、Bridge RPC、隐藏自动静音）
 |-- examples/WebViewExample/   # 7 窗口完整示例：Chrome、DX11 材质、Bridge、游戏联动、插件锚定与 3D 沙盘
+|-- UI-STYLE.md                # UI 与布局规范（English）
+|-- UI-STYLE.zh-CN.md          # UI 与布局规范（简体中文）
 |-- MIGRATION.md               # 树状索引架构与迁移指南（English）
 `-- MIGRATION.zh-CN.md         # 树状索引架构与迁移指南（简体中文）
 ```
@@ -46,4 +49,5 @@ Dalamud.WebView
 
 ## 文档索引
 
+- [UI-STYLE.zh-CN.md](UI-STYLE.zh-CN.md)（[English](UI-STYLE.md)）：涵盖 `shell`、`materials`、`controls` 与 `runtime` 四层 UI 规范，对应共享包 `@dalamud-dr/ui`。
 - [MIGRATION.zh-CN.md](MIGRATION.zh-CN.md)（[English](MIGRATION.md)）：完整涵盖 `UI`/`UIRoot` 目录规范、预设尺寸（`WebWindowSizes`）、布局记忆（`RememberLayout`）、生命周期钩子、`IWebWindow.Bridge` 选型、`RegisterResourceHandler` 图标服务、插件侧 Addon 锚定、ImGui 对照表及旧版 Dalamud 反射回退方案。

@@ -1,0 +1,117 @@
+# Dalamud WebView UI Style Specification
+
+English | [简体中文](UI-STYLE.zh-CN.md)
+
+Design and architecture conventions for building modern DX11-accelerated WebView overlays with
+`@dalamud-dr/ui` and `@dalamud-dr/webview`.
+
+```text
+ui-style
+|-- shell     -> chrome / layout / sizing
+|-- materials -> hierarchy / backdrop / motion
+|-- controls  -> primitives / interaction / i18n
+`-- runtime   -> bridge / lifecycle / assets
+```
+
+---
+
+## `shell`
+
+### `shell.chrome`
+- `shell.chrome.three-zone`: Every standalone overlay window uses Header (drag handle + title + actions + fold/close),
+  Body (12/24 grid), and Footer (status/telemetry + SE resize handle), with optional compact body-only mode when
+  `showFooter={false}`.
+- `shell.chrome.header-overflow`: Secondary header pills and filters collapse behind a responsive overflow toggle
+  (`md` or `lg`) via `headerOverflow` instead of wrapping the header onto multiple lines.
+- `shell.chrome.no-host-clutter`: Keep header badges and footer capsules strictly scoped to the window itself;
+  never display unrelated host shortcuts, build timestamps, or raw API version strings in window chrome.
+
+### `shell.layout`
+- `shell.layout.grid-12-24`: Body uses an `@container` CSS grid with 12 columns (default) for simple views or 24
+  columns (`gridCols={24}`) for dense dashboards and multi-pane inspectors.
+- `shell.layout.no-bleed-scroll`: Root viewports (`html`, `body`, `#root`) are transparent and `overflow: hidden`.
+  Place `overflow-y-auto` inside individual `min-h-0` `<Surface>` cards rather than scrolling the outer grid body,
+  so DX11 blur regions never bleed under the header or footer.
+- `shell.layout.breakpoints`: Use overlay-calibrated Tailwind v4 breakpoints defined in `@dalamud-dr/ui/styles.css`:
+  `xs: 360px`, `sm: 480px`, `md: 640px`, `lg: 800px`, `xl: 1024px`.
+
+### `shell.sizing`
+- `shell.sizing.presets-and-memory`: Prefer `WebWindowSizes` (`Sm` `480x400`, `Md` `640x460`, `Lg` `840x520`) or
+  explicit `SizeConstraints` (`MinimumSize` / `MaximumSize`), and set `RememberLayout = true` for persistent user windows.
+
+---
+
+## `materials`
+
+### `materials.hierarchy`
+- `materials.hierarchy.chrome-vs-content`: Assign DX11 materials by visual role:
+  - `acrylic` (`blur=3.2`, `noise=0.12`): window chrome, headers, navigation trays, and toolbar strips.
+  - `glass`: focal cards, interactive canvases, and primary content panels above the 3D scene.
+  - `gaussian` (`blur=3.6`): secondary cards, inspector logs, and footers without grain texture.
+  - `solid`: high-contrast light/editorial surfaces where legibility over busy scenes is mandatory.
+  - `passthrough`: intentional transparent cutouts (`data-dalamud-passthrough`) that forward clicks and camera drag
+    to the game, including folded window state.
+
+### `materials.backdrop`
+- `materials.backdrop.transparent-root`: Keep page roots transparent (`background: transparent !important`) and declare
+  all blurred or refracted regions through `<Surface>` (`data-dalamud-material`).
+- `materials.backdrop.sync-regions`: Call `syncDalamudRegions()` (`window.dalamud?.refreshRegions?.()`) on layout
+  animations (`onAnimationStart`, `onUpdate`, `onAnimationComplete`) and scroll events so DX11 blur rects stay locked
+  to DOM coordinates frame-by-frame.
+
+### `materials.motion`
+- `materials.motion.presets`: Reuse the standardized motion tokens exported by `@dalamud-dr/ui/motion`:
+  `SPRING_SNAPPY`, `SPRING_FOLD`, `EASE_FOLD_EXIT`, `SPRING_GENTLE`, `STAGGER_CONTAINER`, and `STAGGER_ITEM`,
+  ensuring fold, expand, and card entrance transitions stay cohesive without clipping or hit-test lag.
+- `materials.motion.tooltip-chrome`: Popovers and floating tooltips must carry explicit padding, rounded surface
+  borders, clear contrast against the backdrop, and smooth enter/exit transitions.
+
+---
+
+## `controls`
+
+### `controls.primitives`
+- `controls.primitives.shared-ui`: Compose interfaces from `@dalamud-dr/ui` primitives (`WindowShell`, `Surface`,
+  `Badge`, `Button`, `Input`, `Slider`) and semantic Tailwind tokens instead of ad-hoc inline button or card styles.
+
+### `controls.interaction`
+- `controls.interaction.hit-testing`: Mark interactive controls inside drag or click-through zones with
+  `data-dalamud-interactive=""`, drag bars with `data-dalamud-drag=""`, non-drag controls inside drag headers with
+  `data-dalamud-no-drag=""`, and bottom-right resize handles with `data-dalamud-resize="se"`.
+- `controls.interaction.compact-capsules`: Render live metrics and state flags as compact pill `Badge` components;
+  hide non-essential `footerRight` labels automatically below `sm` unless `keepFooterRightOnCompact` is enabled.
+
+### `controls.i18n`
+- `controls.i18n.decoupled-labels`: Shared shell and primitive components expose typed label overrides with English
+  defaults (`WindowShellLabels`), keeping plugin localization dictionaries decoupled inside each plugin.
+
+---
+
+## `runtime`
+
+### `runtime.bridge`
+- `runtime.bridge.channel-choice`: Access all host/UI messaging via `IWebWindow.Bridge`:
+  - `Bridge.RegisterCommand` / `invoke`: discrete user actions and structured RPC responses.
+  - `Bridge.Emit` / `listen`: stateless one-shot notices and logs.
+  - `Bridge.SetState` / `useDalamudChannel`: low-frequency JSON state snapshots hydrated on load.
+  - `Bridge.PublishStream` / `channel(..., { transport: 'stream' })`: high-rate binary streams (3D entities, telemetry).
+
+### `runtime.lifecycle`
+- `runtime.lifecycle.pause-when-hidden`: Subscribe to `IWebWindow.VisibilityChanged` / `FocusChanged` in C# (or
+  `useDalamudWindowVisibility()` / `useDalamudWindowFocus()` in React) to mute audio (`IsAudioMuted = !visible`),
+  pause high-frequency streams, and suspend 3D/canvas render loops whenever the window is hidden.
+
+### `runtime.assets`
+- `runtime.assets.virtual-resources`: Serve decoded Lumina textures and generated binary assets through
+  `win.RegisterResourceHandler(...)` and `resourceUrl(...)`; never write temporary asset files to disk for WebView use.
+
+---
+
+## Quick Reference
+
+| Domain | Rule Group | `@dalamud-dr/ui` Export | Reference Window |
+| :--- | :--- | :--- | :--- |
+| `shell` | `chrome`, `layout` | `WindowShell`, `dalamud-ui.css` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
+| `controls` | `primitives`, `interaction`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `WindowShellLabels` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `runtime` | `bridge`, `lifecycle`, `assets` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |

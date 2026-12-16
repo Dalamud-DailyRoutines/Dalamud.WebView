@@ -111,16 +111,17 @@ Access host/UI communication through `win.Bridge` (`IWebViewBridge`). Pick the t
 ## 4. ui
 
 ### WindowShell & No-Bleed Scroll Invariant
-- Use the 3-band floating shell ([window-shell.tsx](examples/WebViewExample/UI/src/components/ui/window-shell.tsx)): draggable `acrylic` Header, `overflow-hidden` grid Body, Footer with SE resize handle, and `[data-dalamud-passthrough]` when folded.
+- See [UI-STYLE.md](UI-STYLE.md) for the complete UI rule tree (`shell`, `materials`, `controls`, `runtime`).
+- Use the 3-band floating shell ([window-shell.tsx](packages/ui/src/components/window-shell.tsx)): draggable `acrylic` Header, `overflow-hidden` grid Body, Footer with SE resize handle, and `[data-dalamud-passthrough]` when folded.
 - **Critical layout rule**: Keep the WindowShell Body `overflow-hidden` with explicit `min-h-0` grid tracks so DX11 `<Surface>` cards always stay strictly within `[header.bottom, footer.top]`. Never wrap multiple `<Surface>` cards inside an outer scrollable body container; put `overflow-y-auto` **inside** each individual `<Surface>` when list content can grow.
 
 ### Overlay Breakpoints & 12 / 24-Column Grid
-- Defined in [dalamud-ui.css](examples/WebViewExample/UI/src/styles/dalamud-ui.css): `xs: 360px`, `sm: 480px`, `md: 640px`, `lg: 800px`, `xl: 1024px`.
+- Defined in [dalamud-ui.css](packages/ui/src/styles/dalamud-ui.css): `xs: 360px`, `sm: 480px`, `md: 640px`, `lg: 800px`, `xl: 1024px`.
 - Simple layouts use `grid-cols-12` ([ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx), [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx)); dense split layouts use `grid-cols-24` ([HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx)).
 - Collapse secondary toolbar pills into `WindowShell`'s `headerOverflow` drawer below `md` or `lg`.
 
 ### DX11 Materials, Declarative Directives & Motion Sync
-Use `<Surface material="...">` ([surface.tsx](examples/WebViewExample/UI/src/components/ui/surface.tsx)) and declarative `data-dalamud-*` DOM attributes:
+Use `<Surface material="...">` ([surface.tsx](packages/ui/src/components/surface.tsx)) and declarative `data-dalamud-*` DOM attributes:
 
 - **Materials**:
   - `acrylic`: multi-pass Kawase blur with subtle grain noise (primary panels, headers).
@@ -130,7 +131,7 @@ Use `<Surface material="...">` ([surface.tsx](examples/WebViewExample/UI/src/com
   - `passthrough`: zero-fill cutout (`data-dalamud-passthrough`) forwarding clicks and camera drag straight to the game.
   - Custom shader: inject `IBackdropEffectService`, call `RegisterShader("myShader", pixelShaderBytecode)` with compiled `ps_5_0` DXBC, and reference `data-dalamud-material="myShader"`.
 - **Interactive directives**: `data-dalamud-drag`, `data-dalamud-resize="se"`, `data-dalamud-interactive` (allows interaction even when `IsClickthrough = true`), `data-dalamud-no-drag`.
-- **Motion sync**: Hook `onUpdate={syncDalamudRegions}` and `onAnimationComplete={syncDalamudRegions}` ([motion.ts](examples/WebViewExample/UI/src/lib/motion.ts)) on animated `<Surface>` cards so DX11 blur masks track spring transitions frame-by-frame.
+- **Motion sync**: Hook `onUpdate={syncDalamudRegions}` and `onAnimationComplete={syncDalamudRegions}` ([motion.ts](packages/ui/src/motion.ts)) on animated `<Surface>` cards so DX11 blur masks track spring transitions frame-by-frame.
 
 ---
 
@@ -149,7 +150,7 @@ Game-native integrations stay clean inside plugin services and commands ([GameVi
 
 | ImGui Pattern | WebView Equivalent | Reference |
 | :--- | :--- | :--- |
-| `Window` + `WindowSystem` | `IWebWindow` + `<WindowShell>` | [ShowcaseWindowHost.cs](examples/WebViewExample/Windows/ShowcaseWindowHost.cs), [window-shell.tsx](examples/WebViewExample/UI/src/components/ui/window-shell.tsx) |
+| `Window` + `WindowSystem` | `IWebWindow` + `<WindowShell>` | [ShowcaseWindowHost.cs](examples/WebViewExample/Windows/ShowcaseWindowHost.cs), [window-shell.tsx](packages/ui/src/components/window-shell.tsx) |
 | `DrawConditions` / `IsOpen` | `Opened` / `Closed` / `VisibilityChanged` / `IsVisible` | [ExampleStateSyncService.cs](examples/WebViewExample/Bridge/ExampleStateSyncService.cs) |
 | `ImGui.BeginChild` / Columns | CSS Grid (`grid-cols-12` / `grid-cols-24`) + `<Surface>` | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx) |
 | `ImGui.Button` / `Checkbox` / `Slider` | shadcn `<Button>`, pill toggles, `<Slider>`, `<Input>` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |

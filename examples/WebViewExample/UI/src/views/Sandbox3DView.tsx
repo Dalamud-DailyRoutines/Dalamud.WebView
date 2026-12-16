@@ -1,15 +1,12 @@
+import { Badge, Button, SPRING_SNAPPY, STAGGER_ITEM, Surface } from '@dalamud-dr/ui';
 import { invoke } from '@dalamud-dr/webview';
 import { useDalamudChannel, useDalamudWindow } from '@dalamud-dr/webview/react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Surface } from '@/components/ui/surface';
 import { WindowShell } from '@/components/ui/window-shell';
 import type { SandboxMeta, StageAnchorMode } from '@/features/sandbox/protocol';
 import { SandboxEngine } from '@/features/sandbox/SandboxEngine';
 import { useI18n } from '@/i18n/useI18n';
-import { SPRING_SNAPPY, STAGGER_ITEM } from '@/lib/motion';
 
 export function Sandbox3DView() {
   const winSnap = useDalamudWindow();

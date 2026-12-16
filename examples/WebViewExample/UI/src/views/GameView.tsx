@@ -1,14 +1,10 @@
+import { Badge, Button, Input, SPRING_SNAPPY, STAGGER_ITEM, Surface } from '@dalamud-dr/ui';
 import { invoke, resourceUrl } from '@dalamud-dr/webview';
 import { useDalamudTheme } from '@dalamud-dr/webview/react';
 import { motion } from 'motion/react';
 import { useState } from 'react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Surface } from '@/components/ui/surface';
 import { WindowShell } from '@/components/ui/window-shell';
 import { useI18n } from '@/i18n/useI18n';
-import { SPRING_SNAPPY, STAGGER_ITEM } from '@/lib/motion';
 
 const DEMO_ITEMS = [
   { itemId: 2, iconId: 20001, label: 'Fire Shard', hq: false },

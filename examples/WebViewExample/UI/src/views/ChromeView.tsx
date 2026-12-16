@@ -1,12 +1,8 @@
+import { Badge, Button, Slider, SPRING_SNAPPY, STAGGER_ITEM, Surface } from '@dalamud-dr/ui';
 import { useDalamudWindow } from '@dalamud-dr/webview/react';
 import { motion } from 'motion/react';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Slider } from '@/components/ui/slider';
-import { Surface } from '@/components/ui/surface';
 import { WindowShell } from '@/components/ui/window-shell';
 import { useI18n } from '@/i18n/useI18n';
-import { SPRING_SNAPPY, STAGGER_ITEM } from '@/lib/motion';
 
 export function ChromeView() {
   const st = useDalamudWindow();

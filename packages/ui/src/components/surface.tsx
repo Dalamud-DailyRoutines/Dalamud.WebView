@@ -1,6 +1,6 @@
 import { type HTMLMotionProps, motion } from 'motion/react';
-import { SPRING_FOLD, syncDalamudRegions } from '@/lib/motion';
-import { cn } from '@/lib/utils';
+import { SPRING_FOLD, syncDalamudRegions } from '../motion';
+import { cn } from '../utils';
 
 export type SurfaceMaterial = 'acrylic' | 'glass' | 'gaussian' | 'solid' | 'passthrough';
 
