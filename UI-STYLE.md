@@ -9,8 +9,8 @@ Design and architecture conventions for building modern DX11-accelerated WebView
 ui-style
 |-- shell     -> chrome / layout / sizing
 |-- materials -> hierarchy / backdrop / motion
-|-- controls  -> primitives / interaction / i18n
-`-- runtime   -> bridge / lifecycle / assets
+|-- controls  -> primitives / interaction / theme / i18n
+`-- runtime   -> bridge / lifecycle / assets / storage
 ```
 
 ---
@@ -130,7 +130,7 @@ ui-style
 
 | Domain | Rule Group | `@dalamud-dr/ui` Export | Reference Window |
 | :--- | :--- | :--- | :--- |
-| `shell` | `chrome`, `layout` | `WindowShell`, `dalamud-ui.css` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
-| `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `WindowShellLabels` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `runtime` | `bridge`, `lifecycle`, `assets` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |
+| `shell` | `chrome`, `layout` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |

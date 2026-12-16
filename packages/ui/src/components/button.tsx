@@ -10,15 +10,16 @@ export const buttonVariants = cva(
       variant: {
         default: 'rounded-lg bg-primary text-primary-foreground hover:bg-primary/90',
         secondary:
-          'rounded-lg bg-secondary text-secondary-foreground border border-white/14 hover:bg-white/20',
+          'rounded-lg border border-[color:var(--ui-border)] bg-secondary text-secondary-foreground hover:bg-[color:var(--ui-surface-card-hover)]',
         outline:
-          'rounded-lg border border-white/20 bg-white/6 text-foreground hover:bg-white/14',
-        ghost: 'rounded-lg bg-transparent text-foreground/85 hover:bg-white/12 hover:text-white',
+          'rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-card)] text-foreground hover:bg-[color:var(--ui-surface-card-hover)]',
+        ghost: 'rounded-lg bg-transparent text-foreground/85 hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
         destructive:
           'rounded-lg bg-destructive text-destructive-foreground hover:bg-destructive/90',
-        pill: 'rounded-full bg-white/14 text-[#e9ecf6] hover:bg-white/22',
-        pillActive: 'rounded-full bg-accent text-white shadow-[0_0_12px_rgba(216,92,121,0.45)]',
-        pillBlue: 'rounded-full bg-[color:var(--ui-accent)] text-white shadow-[0_0_12px_var(--ui-accent-glow)] hover:bg-[color:var(--ui-accent-hover)]',
+        pill: 'rounded-full border border-[color:var(--ui-border)] bg-secondary text-secondary-foreground hover:bg-[color:var(--ui-surface-card-hover)]',
+        pillActive: 'rounded-full bg-[#d85c79] text-white shadow-[0_0_12px_rgba(216,92,121,0.45)] hover:bg-[#e16b87]',
+        pillBlue:
+          'rounded-full bg-[color:var(--ui-accent)] text-white shadow-[0_0_12px_var(--ui-accent-glow)] hover:bg-[color:var(--ui-accent-hover)]',
       },
       size: {
         xs: 'h-6 px-2.5 text-[11px]',

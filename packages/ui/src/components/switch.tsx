@@ -30,7 +30,7 @@ export function Switch({
         'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border p-0.5 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45',
         checked
           ? 'border-[color:var(--ui-accent)] bg-[color:var(--ui-accent-soft)]'
-          : 'border-white/20 bg-white/10 hover:bg-white/14',
+          : 'border-[color:var(--ui-border)] bg-secondary hover:bg-[color:var(--ui-surface-card-hover)]',
         className,
       )}
     >
@@ -41,8 +41,8 @@ export function Switch({
         className={cn(
           'pointer-events-none block size-4.5 rounded-full border shadow-[inset_0_1px_1px_rgba(255,255,255,0.65),0_2px_6px_rgba(0,0,0,0.45)] backdrop-blur-md',
           checked
-            ? 'ml-auto border-white/65 bg-gradient-to-b from-white/95 to-white/65'
-            : 'border-white/40 bg-gradient-to-b from-white/65 to-white/30',
+            ? 'ml-auto border-white/80 bg-gradient-to-b from-white to-white/80'
+            : 'border-[color:var(--ui-border)] bg-gradient-to-b from-white/90 to-slate-200/80',
         )}
       />
     </button>

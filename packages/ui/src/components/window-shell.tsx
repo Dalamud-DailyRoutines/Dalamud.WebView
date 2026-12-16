@@ -127,12 +127,12 @@ export function WindowShell({
               {index}
             </Badge>
           )}
-          <span className="truncate text-[13px] font-bold tracking-tight text-white">
+          <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
             {title}
           </span>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5" data-dalamud-no-drag="">
           {headerActions}
           {headerOverflow && (
             <>
@@ -162,7 +162,7 @@ export function WindowShell({
             variant="secondary"
             size="icon"
             title={labels.closeWindow}
-            className="hover:bg-accent hover:text-white"
+            className="hover:bg-destructive hover:text-white"
             onClick={handleClose}
           >
             <X className="size-3.5" />
@@ -230,7 +230,7 @@ export function WindowShell({
                 noise={footerMaterial === 'acrylic' ? 0.1 : undefined}
                 className={cn(
                   'footer-bar group relative z-10 flex shrink-0 items-center justify-between gap-2 pl-3 pr-7 py-1.5 text-[11.5px]',
-                  footerMaterial === 'solid' ? 'text-[#221f1c]' : 'text-slate-200',
+                  footerMaterial === 'solid' ? 'text-[#221f1c]' : 'text-foreground/90',
                 )}
               >
                 <div className="flex min-w-0 items-center gap-2">{footerLeft}</div>
@@ -245,7 +245,7 @@ export function WindowShell({
                 <div
                   data-dalamud-resize="se"
                   title={labels.resizeHint}
-                  className="absolute right-1.5 bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-br-[4px] border-r-2 border-b-2 border-rose-400/55 opacity-55 transition-all duration-150 group-hover:scale-105 group-hover:border-rose-400 group-hover:opacity-100"
+                  className="absolute right-1.5 bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-br-[4px] border-r-2 border-b-2 border-[color:var(--ui-accent)]/60 opacity-65 transition-all duration-150 group-hover:scale-105 group-hover:border-[color:var(--ui-accent)] group-hover:opacity-100"
                 />
               </Surface>
             )}
@@ -258,6 +258,7 @@ export function WindowShell({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onAnimationStart={syncDalamudRegions}
             onUpdate={syncDalamudRegions}
             onAnimationComplete={syncDalamudRegions}
             className="flex-1 bg-transparent"

@@ -30,6 +30,20 @@ interface AnchorRect {
   readonly width: number;
 }
 
+function invokePopoverMethod(el: HTMLElement | null, method: 'showPopover' | 'hidePopover') {
+  const hostEl = el as (HTMLElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
+  if (!hostEl) return;
+  const isOpen = hostEl.matches?.(':popover-open');
+  if (method === 'showPopover' && isOpen) return;
+  if (method === 'hidePopover' && !isOpen) return;
+  try {
+    hostEl[method]?.();
+  } catch (err) {
+    // popover top-layer calls throw DOMException if detached mid-transition
+    if (!(err instanceof DOMException)) throw err;
+  }
+}
+
 export function Popover({
   open,
   onOpenChange,
@@ -42,6 +56,8 @@ export function Popover({
 }: PopoverProps) {
   const triggerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
+  const openRef = useRef(open);
+  openRef.current = open;
   const [anchor, setAnchor] = useState<AnchorRect | null>(null);
 
   const measure = useCallback(() => {
@@ -63,24 +79,18 @@ export function Popover({
   }, [open, measure]);
 
   useLayoutEffect(() => {
-    const el = contentRef.current as (HTMLDivElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
-    if (!open || !anchor || !el) return;
+    if (!open || !anchor) return;
+    const el = contentRef.current;
+    if (!el) return;
     el.setAttribute('popover', 'manual');
-    try {
-      if (!el.matches(':popover-open')) {
-        el.showPopover?.();
-      }
-    } catch {
-      // ignore if unsupported in non-browser environment
-    }
-    return () => {
-      try {
-        el.hidePopover?.();
-      } catch {
-        // ignore
-      }
-    };
+    invokePopoverMethod(el, 'showPopover');
   }, [open, anchor]);
+
+  useEffect(() => {
+    return () => {
+      invokePopoverMethod(contentRef.current, 'hidePopover');
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -124,7 +134,10 @@ export function Popover({
 
   const viewportH = typeof window !== 'undefined' ? window.innerHeight : 720;
   const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const openAbove = anchor ? viewportH - anchor.bottom < maxHeight + 16 && anchor.top > maxHeight + 16 : false;
+  const spaceBelow = anchor ? Math.max(0, viewportH - anchor.bottom - 16) : maxHeight;
+  const spaceAbove = anchor ? Math.max(0, anchor.top - 16) : maxHeight;
+  const openAbove = anchor ? spaceBelow < maxHeight && spaceAbove > spaceBelow : false;
+  const clampedMaxHeight = Math.max(120, Math.min(maxHeight, openAbove ? spaceAbove : spaceBelow));
   const resolvedMinW = anchor ? Math.max(minWidth ?? 0, anchor.width) : minWidth ?? 160;
   const clampedLeft = anchor
     ? align === 'end'
@@ -132,47 +145,59 @@ export function Popover({
       : Math.max(8, Math.min(viewportW - resolvedMinW - 8, anchor.left))
     : 8;
 
+  const portalBody = (
+    <AnimatePresence
+      onExitComplete={() => {
+        if (!openRef.current) {
+          invokePopoverMethod(contentRef.current, 'hidePopover');
+          syncDalamudRegions();
+        }
+      }}
+    >
+      {open && anchor && (
+        <div
+          ref={contentRef}
+          data-dalamud-interactive=""
+          style={{
+            position: 'fixed',
+            margin: 0,
+            inset: 'auto',
+            left: clampedLeft,
+            top: openAbove ? undefined : Math.min(viewportH - 24, anchor.bottom + 6),
+            bottom: openAbove ? Math.max(8, viewportH - anchor.top + 6) : undefined,
+            minWidth: resolvedMinW,
+            background: 'transparent',
+            border: 'none',
+            padding: 0,
+            overflow: 'visible',
+            zIndex: 9999,
+          }}
+        >
+          <Surface
+            material="gaussian"
+            blur={3.6}
+            initial={{ opacity: 0, y: openAbove ? 4 : -4, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }}
+            exit={{ opacity: 0, y: openAbove ? 4 : -4, scale: 0.98, transition: EASE_FOLD_EXIT }}
+            onAnimationStart={syncDalamudRegions}
+            data-dalamud-interactive=""
+            style={{ maxHeight: clampedMaxHeight }}
+            className={cn(
+              'overflow-y-auto border-[color:var(--ui-border)] bg-[color:var(--ui-surface-popover)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]',
+              className,
+            )}
+          >
+            {children}
+          </Surface>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+
   return (
     <div ref={triggerRef} className="inline-flex">
       {trigger}
-      <AnimatePresence>
-        {open && anchor && (
-          <div
-            ref={contentRef}
-            data-dalamud-interactive=""
-            style={{
-              position: 'fixed',
-              margin: 0,
-              inset: 'auto',
-              left: clampedLeft,
-              top: openAbove ? undefined : Math.min(viewportH - 24, anchor.bottom + 6),
-              bottom: openAbove ? Math.max(8, viewportH - anchor.top + 6) : undefined,
-              minWidth: resolvedMinW,
-              background: 'transparent',
-              border: 'none',
-              padding: 0,
-              overflow: 'visible',
-              zIndex: 9999,
-            }}
-          >
-            <Surface
-              material="gaussian"
-              blur={3.6}
-              initial={{ opacity: 0, y: openAbove ? 4 : -4, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }}
-              exit={{ opacity: 0, y: openAbove ? 4 : -4, scale: 0.98, transition: EASE_FOLD_EXIT }}
-              data-dalamud-interactive=""
-              style={{ maxHeight }}
-              className={cn(
-                'overflow-y-auto border-white/22 bg-[rgba(18,21,31,0.94)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.55)] backdrop-blur-xl',
-                className,
-              )}
-            >
-              {children}
-            </Surface>
-          </div>
-        )}
-      </AnimatePresence>
+      {portalBody}
     </div>
   );
 }

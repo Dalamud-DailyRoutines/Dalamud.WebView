@@ -8,8 +8,8 @@
 ui-style
 |-- shell     -> chrome / layout / sizing
 |-- materials -> hierarchy / backdrop / motion
-|-- controls  -> primitives / interaction / i18n
-`-- runtime   -> bridge / lifecycle / assets
+|-- controls  -> primitives / interaction / theme / i18n
+`-- runtime   -> bridge / lifecycle / assets / storage
 ```
 
 ---
@@ -22,7 +22,7 @@ ui-style
 - `shell.chrome.header-overflow`：次要操作胶囊和筛选开关通过 `headerOverflow` 在小于 `md` 或 `lg` 断点时收纳入
   可折叠抽屉，禁止让 Header 换行堆叠。
 - `shell.chrome.no-host-clutter`：Header 徽章与 Footer 胶囊只展示与当前窗口直接相关的状态，禁止在窗口框架中加入
-  无关的宿主跳转或冗余底层版本号文案。
+  无关的宿主跳转、构建时间戳或冗余底层版本号文案。
 
 ### `shell.layout`
 - `shell.layout.grid-12-24`：Body 使用 `@container` CSS Grid 布局，常规界面使用 12 栏，高密度面板和双栏检视器使用
@@ -119,7 +119,7 @@ ui-style
 
 | 域 | 规则组 | `@dalamud-dr/ui` 导出 | 参考示例视图 |
 | :--- | :--- | :--- | :--- |
-| `shell` | `chrome`, `layout` | `WindowShell`, `dalamud-ui.css` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
-| `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `WindowShellLabels` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `runtime` | `bridge`, `lifecycle`, `assets` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |
+| `shell` | `chrome`, `layout` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |

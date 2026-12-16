@@ -8,7 +8,7 @@ export function Input({ className, ...props }: InputProps) {
     <input
       data-dalamud-interactive=""
       className={cn(
-        'h-8 w-full rounded-lg border border-white/20 bg-black/35 px-2.5 text-xs text-foreground placeholder:text-muted-foreground/75 outline-none transition-colors focus:border-sky-400',
+        'h-8 w-full rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] px-2.5 text-xs text-foreground placeholder:text-muted-foreground/75 outline-none transition-colors focus:border-[color:var(--ui-accent)] focus-visible:ring-1 focus-visible:ring-ring',
         className,
       )}
       {...props}

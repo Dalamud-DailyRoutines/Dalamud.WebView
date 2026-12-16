@@ -155,7 +155,9 @@ export function ColorPicker({
   const hueHex = formatColor(hsvaToRgba({ h: hsva.h, s: 1, v: 1, a: 1 }));
 
   useEffect(() => {
-    setDraftText(value);
+    if (!draggingRef.current) {
+      setDraftText(value);
+    }
   }, [value]);
 
   const emitHsva = (next: HsvaColor) => {
@@ -201,15 +203,21 @@ export function ColorPicker({
           data-dalamud-interactive=""
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-white/18 bg-[color:var(--ui-surface-control)] px-2 text-xs text-[color:var(--ui-text)] transition-colors hover:border-white/30',
+            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] px-2 text-xs text-[color:var(--ui-text)] transition-colors hover:border-[color:var(--ui-accent)]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
             className,
           )}
         >
           <span
-            className="size-4 shrink-0 rounded border border-white/30 shadow-inner"
-            style={{ background: value }}
-          />
-          <span className="max-w-28 truncate font-mono text-[11px]">{value}</span>
+            className="relative size-4 shrink-0 overflow-hidden rounded border border-[color:var(--ui-border)] shadow-inner"
+            style={{
+              backgroundImage:
+                'repeating-conic-gradient(rgba(128,128,128,0.3) 0% 25%, transparent 0% 50%)',
+              backgroundSize: '6px 6px',
+            }}
+          >
+            <span className="absolute inset-0" style={{ background: value }} />
+          </span>
+          <span className="max-w-44 truncate font-mono text-[11px]">{value}</span>
           <Pipette className="size-3 shrink-0 text-[color:var(--ui-text-muted)]" />
         </button>
       }
@@ -234,7 +242,7 @@ export function ColorPicker({
 
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="w-6 font-mono text-[10px] text-slate-400">H</span>
+            <span className="w-6 font-mono text-[10px] text-[color:var(--ui-text-muted)]">H</span>
             <Slider
               min={0}
               max={359}
@@ -250,7 +258,7 @@ export function ColorPicker({
 
           {showAlpha && (
             <div className="flex items-center gap-2">
-              <span className="w-6 font-mono text-[10px] text-slate-400">A</span>
+              <span className="w-6 font-mono text-[10px] text-[color:var(--ui-text-muted)]">A</span>
               <Slider
                 min={0}
                 max={100}
@@ -274,8 +282,8 @@ export function ColorPicker({
                 onValueChange(swatch);
               }}
               className={cn(
-                'size-5 cursor-pointer rounded-md border border-white/25 transition-transform hover:scale-110',
-                value.toLowerCase() === swatch.toLowerCase() && 'ring-2 ring-white',
+                'size-5 cursor-pointer rounded-md border border-[color:var(--ui-border)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                value.toLowerCase() === swatch.toLowerCase() && 'ring-2 ring-[color:var(--ui-accent)]',
               )}
               style={{ background: swatch }}
             />
@@ -287,8 +295,12 @@ export function ColorPicker({
           onChange={(e) => {
             const next = e.target.value;
             setDraftText(next);
-            if (/^#[0-9a-f]{6,8}$/i.test(next.trim()) || /^rgba?\(/i.test(next.trim())) {
-              onValueChange(next.trim());
+            const trimmed = next.trim();
+            if (
+              /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed) ||
+              /^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/i.test(trimmed)
+            ) {
+              onValueChange(trimmed);
             }
           }}
           className="h-7 font-mono text-[11px]"

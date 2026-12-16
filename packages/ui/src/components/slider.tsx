@@ -10,7 +10,7 @@ export function Slider({ className, ...props }: SliderProps) {
       type="range"
       data-dalamud-interactive=""
       className={cn(
-        'h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-white/20 accent-sky-400',
+        'h-1.5 flex-1 cursor-pointer appearance-none rounded-full bg-secondary accent-[color:var(--ui-accent)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
         className,
       )}
       {...props}

@@ -23,7 +23,7 @@ const MATERIAL_STYLES: Record<SurfaceMaterial, string> = {
   acrylic:
     'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-acrylic)] text-[color:var(--ui-text)]',
   glass:
-    'rounded-[calc(var(--ui-radius-shell)+2px)] border border-white/40 bg-[color:var(--ui-surface-glass)] text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.65)]',
+    'rounded-[calc(var(--ui-radius-shell)+2px)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-glass)] text-[color:var(--ui-text)]',
   gaussian:
     'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-gaussian)] text-[color:var(--ui-text)]',
   solid:
@@ -51,6 +51,9 @@ export function Surface({
   transition,
   ...rest
 }: SurfaceProps) {
+  const resolvedBlur = blur ?? (material === 'acrylic' ? 3.2 : material === 'gaussian' ? 3.6 : undefined);
+  const resolvedNoise = noise ?? (material === 'acrylic' ? 0.12 : undefined);
+
   const materialAttrs: Record<string, string | number | undefined> =
     material === 'passthrough'
       ? { 'data-dalamud-passthrough': '' }
@@ -58,8 +61,8 @@ export function Surface({
         ? {}
         : {
             'data-dalamud-material': material,
-            'data-dalamud-blur': blur,
-            'data-dalamud-blur-noise': noise,
+            'data-dalamud-blur': resolvedBlur,
+            'data-dalamud-blur-noise': resolvedNoise,
             'data-dalamud-blur-rounding': blurRounding,
             'data-dalamud-refraction': refraction,
             'data-dalamud-chroma': chroma,

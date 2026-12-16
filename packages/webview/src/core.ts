@@ -71,7 +71,7 @@ export function subscribeWindow(listener: () => void): () => void {
 
 export function getThemeSnapshot(): DalamudThemeTokens {
   const runtime = getDalamud();
-  return runtime?.theme ? runtime.theme.getSnapshot() : FALLBACK_THEME_TOKENS;
+  return runtime?.theme?.getSnapshot() ?? FALLBACK_THEME_TOKENS;
 }
 
 export function subscribeTheme(listener: () => void): () => void {
