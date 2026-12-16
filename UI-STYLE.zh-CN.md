@@ -98,6 +98,10 @@ ui-style
 - `runtime.assets.virtual-resources`：通过 `win.RegisterResourceHandler(...)` 配合 `resourceUrl(...)` 动态提供 Lumina
   图标与生成图像，禁止向磁盘写入临时图片缓存供 WebView 读取。
 
+### `runtime.storage`
+- `runtime.storage.no-local-storage`：每个 Dalamud 进程会把 CEF 缓存隔离在 `cefCache/instances/pid_<PID>/`，并在重启后
+  清理已退出进程的缓存目录。禁止使用浏览器 `localStorage` 或 `IndexedDB` 持久化配置或状态，所有耐久数据均须通过 `IWebWindow.Bridge` 写回 C# 宿主配置。
+
 ---
 
 ## 快速索引

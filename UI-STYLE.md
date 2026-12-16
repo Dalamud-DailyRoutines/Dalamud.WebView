@@ -105,6 +105,11 @@ ui-style
 - `runtime.assets.virtual-resources`: Serve decoded Lumina textures and generated binary assets through
   `win.RegisterResourceHandler(...)` and `resourceUrl(...)`; never write temporary asset files to disk for WebView use.
 
+### `runtime.storage`
+- `runtime.storage.no-local-storage`: Each Dalamud process isolates CEF storage under
+  `cefCache/instances/pid_<PID>/` and prunes exited PID directories on restart. Never persist user settings or cache
+  critical state in browser `localStorage` or `IndexedDB`; persist durable state on the C# host through `IWebWindow.Bridge`.
+
 ---
 
 ## Quick Reference
