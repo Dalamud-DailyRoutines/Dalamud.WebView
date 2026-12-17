@@ -287,7 +287,8 @@ internal sealed class ShowcaseWindowHost : IDisposable
         });
         win.RegisterResourceHandler("icons", this.iconResourceHandler.HandleAsync);
         win.VisibilityChanged += visible => win.IsAudioMuted = !visible;
-        win.Ready += () => win.Navigate(this.ResolveRouteUrl(route));
+        // navigate once upfront so reopening after idle surface GC preserves route state
+        win.Navigate(this.ResolveRouteUrl(route));
         slot = win;
         this.WindowCreated?.Invoke(route, win);
         return win;

@@ -79,7 +79,7 @@ var win = webViewProvider.CreateWindow(new WebWindowOptions(
     RememberLayout = true,
 });
 win.VisibilityChanged += visible => win.IsAudioMuted = !visible;
-win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
+win.Navigate("https://myplugin.dalamud/index.html#main");
 ```
 
 - **Size presets & memory**: Use `WebWindowSizes.Sm` (`480x400`), `WebWindowSizes.Md` (`640x460`), `WebWindowSizes.Lg` (`840x520`), or any custom `Vector2`. ImGui `FirstUseEver` persists user size and position automatically across reloads; set `RememberLayout = false` for temporary popups.

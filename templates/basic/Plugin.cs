@@ -59,7 +59,8 @@ public sealed class Plugin : IDalamudPlugin
             RememberLayout = true,
         });
 
-        this.mainWindow.Ready += () => this.mainWindow.Navigate(entryUrl);
+        // navigate once upfront so reopening after idle surface GC preserves route state
+        this.mainWindow.Navigate(entryUrl);
         this.mainWindow.VisibilityChanged += visible => this.mainWindow.IsAudioMuted = !visible;
         this.mainWindow.Bridge.RegisterCommand(
             "app.ping",

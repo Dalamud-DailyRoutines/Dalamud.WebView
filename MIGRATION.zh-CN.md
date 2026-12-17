@@ -79,7 +79,7 @@ var win = webViewProvider.CreateWindow(new WebWindowOptions(
     RememberLayout = true,
 });
 win.VisibilityChanged += visible => win.IsAudioMuted = !visible;
-win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
+win.Navigate("https://myplugin.dalamud/index.html#main");
 ```
 
 - **预设尺寸与布局记忆**：可使用 `WebWindowSizes.Sm`（`480x400`）、`WebWindowSizes.Md`（`640x460`）、`WebWindowSizes.Lg`（`840x520`）或任意自定义 `Vector2`。ImGui 的 `FirstUseEver` 会自动在重开/重载间记住位置和大小；临时弹窗可设置 `RememberLayout = false`。
