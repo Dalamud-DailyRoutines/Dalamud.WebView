@@ -13,7 +13,7 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
   return (
     <thead
       className={cn(
-        'sticky top-0 z-10 bg-[color:var(--ui-surface-popover)] text-[10.5px] text-[color:var(--ui-text-muted)]',
+        'sticky top-0 z-10 border-b border-[color:var(--ui-border)] bg-[color:var(--ui-surface-acrylic)] text-[10.5px] font-semibold tracking-wide text-[color:var(--ui-text-muted)] uppercase backdrop-blur-md',
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
 export type TableBodyProps = React.HTMLAttributes<HTMLTableSectionElement>;
 
 export function TableBody({ className, ...props }: TableBodyProps) {
-  return <tbody className={cn('divide-y divide-[color:var(--ui-border)]', className)} {...props} />;
+  return <tbody className={cn('divide-y divide-[color:var(--ui-border-subtle)]', className)} {...props} />;
 }
 
 export type TableRowProps = React.HTMLAttributes<HTMLTableRowElement>;
@@ -41,11 +41,11 @@ export function TableRow({ className, ...props }: TableRowProps) {
 export type TableHeadProps = React.ThHTMLAttributes<HTMLTableCellElement>;
 
 export function TableHead({ className, ...props }: TableHeadProps) {
-  return <th className={cn('px-2 py-1.5 font-semibold', className)} {...props} />;
+  return <th className={cn('px-3 py-2 font-semibold', className)} {...props} />;
 }
 
 export type TableCellProps = React.TdHTMLAttributes<HTMLTableCellElement>;
 
 export function TableCell({ className, ...props }: TableCellProps) {
-  return <td className={cn('px-2 py-1.5 text-[color:var(--ui-text)]', className)} {...props} />;
+  return <td className={cn('px-3 py-2 text-[color:var(--ui-text)] tabular-nums', className)} {...props} />;
 }
