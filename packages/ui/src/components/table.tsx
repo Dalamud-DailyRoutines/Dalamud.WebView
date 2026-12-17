@@ -1,10 +1,26 @@
 import type * as React from 'react';
 import { cn } from '../utils';
 
-export type TableProps = React.TableHTMLAttributes<HTMLTableElement>;
+export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
+  containerClassName?: string;
+}
 
-export function Table({ className, ...props }: TableProps) {
-  return <table className={cn('w-full border-collapse text-left text-xs', className)} {...props} />;
+export function Table({ className, containerClassName, ...props }: TableProps) {
+  return (
+    <div
+      className={cn(
+        'relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-[color:var(--ui-border-subtle)] bg-[color:var(--ui-surface-card)] [isolation:isolate]',
+        containerClassName,
+      )}
+    >
+      <div data-dalamud-interactive="" className="min-h-0 flex-1 overflow-auto">
+        <table
+          className={cn('w-full border-separate border-spacing-0 text-left text-xs', className)}
+          {...props}
+        />
+      </div>
+    </div>
+  );
 }
 
 export type TableHeaderProps = React.HTMLAttributes<HTMLTableSectionElement>;
@@ -13,7 +29,7 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
   return (
     <thead
       className={cn(
-        'sticky top-0 z-10 border-b border-[color:var(--ui-border)] bg-[color:var(--ui-surface-acrylic)] text-[10.5px] font-semibold tracking-wide text-[color:var(--ui-text-muted)] uppercase backdrop-blur-md',
+        'text-[10.5px] font-semibold tracking-wide text-[color:var(--ui-text-muted)] uppercase [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:border-b [&_th]:border-[color:var(--ui-border)] [&_th]:bg-[color:var(--ui-surface-popover)]',
         className,
       )}
       {...props}
@@ -24,7 +40,15 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
 export type TableBodyProps = React.HTMLAttributes<HTMLTableSectionElement>;
 
 export function TableBody({ className, ...props }: TableBodyProps) {
-  return <tbody className={cn('divide-y divide-[color:var(--ui-border-subtle)]', className)} {...props} />;
+  return (
+    <tbody
+      className={cn(
+        '[&_tr:not(:last-child)_td]:border-b [&_tr:not(:last-child)_td]:border-[color:var(--ui-border-subtle)]',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 export type TableRowProps = React.HTMLAttributes<HTMLTableRowElement>;

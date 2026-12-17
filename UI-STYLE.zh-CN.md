@@ -76,7 +76,8 @@ ui-style
   `SegmentedControl`）上使用 Liquid Glass 质感与弹簧动效。
 - `controls.primitives.sibling-parity`：以组件/DOM 树视角约束同级节点：同一类平级控件（按钮、筛选胶囊、菜单项、
   遥测文本）必须保持一致的字号、内边距、高度与图标策略（要么统一带图标，要么全无）；展开的浮层与卡片应继承父级控件尺
-  度而非自动缩小一级。
+  度而非自动缩小一级。互斥的 N 选 1 切换统一使用 `<SegmentedControl>`，独立多选筛选胶囊仅通过填充与对比度表达激活态，
+  禁止在激活时临时插入对勾符号导致同级元素错位。
 - `controls.primitives.single-state-signal`：遵循奥卡姆剃刀原则，每个条目只用一种明确控件表达同一状态（例如右侧
   已有开关 `Switch` 时不再于左侧叠加红绿状态圆点），徽章与控件已自明语义时不堆砌辅助说明文字。
 - `controls.primitives.skeleton-loading`：首屏预加载与桥接数据水合阶段优先渲染贴合最终布局几何结构的 `<Skeleton>`

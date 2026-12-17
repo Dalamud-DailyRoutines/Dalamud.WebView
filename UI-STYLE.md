@@ -83,7 +83,9 @@ ui-style
   controls (`Switch`, `SegmentedControl`) rather than turning every static surface into high-refraction glass.
 - `controls.primitives.sibling-parity`: Treat UI as a component/DOM tree where sibling nodes of the same category
   (buttons, filter chips, menu items, telemetry spans) share identical scale, typography, padding, and icon policy
-  (all-with-icon or none); opened popovers and cards inherit their parent's control scale.
+  (all-with-icon or none); opened popovers and cards inherit their parent's control scale. Use `<SegmentedControl>`
+  for mutually exclusive 1-of-N selection, and express independent multi-select filter pills via fill/contrast state
+  instead of injecting extra checkmark symbols on activation that shift sibling layout.
 - `controls.primitives.single-state-signal`: Apply Occam's razor -- express each state once per item (never pair a
   redundant status dot with a `Switch` on the same row) and omit helper prose when badges and controls speak clearly.
 - `controls.primitives.skeleton-loading`: Render structural `<Skeleton>` placeholders matching final card/row geometry

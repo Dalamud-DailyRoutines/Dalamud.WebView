@@ -6,6 +6,7 @@ import { cn } from '../utils';
 export interface SegmentedOption<T extends string> {
   readonly value: T;
   readonly label: string;
+  readonly badge?: string | number;
   readonly disabled?: boolean;
 }
 
@@ -66,7 +67,12 @@ export function SegmentedControl<T extends string>({
                 className="pointer-events-none absolute inset-0 rounded-lg border border-white/40 bg-gradient-to-b from-[color:color-mix(in_srgb,var(--ui-accent)_86%,white_22%)] to-[color:var(--ui-accent)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.58),inset_0_-1px_1px_rgba(255,255,255,0.16),0_2px_10px_var(--ui-accent-glow)] backdrop-blur-md"
               />
             )}
-            <span className="relative z-10">{opt.label}</span>
+            <span className="relative z-10 inline-flex items-center gap-1.5 leading-none">
+              <span>{opt.label}</span>
+              {opt.badge !== undefined && (
+                <span className="font-mono text-[10px] tabular-nums opacity-80">{opt.badge}</span>
+              )}
+            </span>
           </button>
         );
       })}
