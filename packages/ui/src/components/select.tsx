@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '../utils';
 import { Popover } from './popover';
 
@@ -48,12 +48,15 @@ export function Select({
   const [activeGroup, setActiveGroup] = useState<string>(
     () => selected?.group ?? groups[0] ?? '',
   );
+  const prevOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!open || !isGrouped) return;
-    if (selected?.group) {
-      setActiveGroup(selected.group);
-    } else if (!groups.includes(activeGroup)) {
+    const justOpened = open && !prevOpenRef.current;
+    prevOpenRef.current = open;
+    if (!isGrouped) return;
+    if (justOpened) {
+      setActiveGroup(selected?.group ?? groups[0] ?? '');
+    } else if (open && !groups.includes(activeGroup)) {
       setActiveGroup(groups[0] ?? '');
     }
   }, [open, isGrouped, selected?.group, groups, activeGroup]);
@@ -126,7 +129,7 @@ export function Select({
                 data-dalamud-interactive=""
                 onClick={() => setActiveGroup(grp)}
                 className={cn(
-                  'cursor-pointer rounded-md border px-2 py-0.5 text-[10.5px] font-medium transition-colors',
+                  'cursor-pointer rounded-md border px-2 py-0.5 text-[10.5px] font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
                   active
                     ? 'border-[color:var(--ui-accent)]/60 bg-[color:var(--ui-accent-soft)] text-foreground'
                     : 'border-transparent text-[color:var(--ui-text-muted)] hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
