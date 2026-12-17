@@ -33,7 +33,7 @@ export function SegmentedControl<T extends string>({
       role="tablist"
       data-dalamud-interactive=""
       className={cn(
-        'inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] p-0.5',
+        'inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] p-0.5 shadow-[inset_0_1px_2px_rgba(0,0,0,0.18)]',
         disabled && 'pointer-events-none opacity-45',
         className,
       )}
@@ -52,7 +52,7 @@ export function SegmentedControl<T extends string>({
             onClick={() => onValueChange(opt.value)}
             className={cn(
               'relative cursor-pointer select-none rounded-lg font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-              size === 'xs' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1 text-xs',
+              size === 'xs' ? 'px-2.5 py-1 text-xs' : 'px-3 py-1 text-xs',
               active ? 'text-white' : 'text-[color:var(--ui-text-muted)] hover:text-foreground',
               optDisabled && 'pointer-events-none opacity-45',
             )}
@@ -63,7 +63,7 @@ export function SegmentedControl<T extends string>({
                 transition={SPRING_SNAPPY}
                 onAnimationStart={() => syncDalamudRegions()}
                 onAnimationComplete={() => syncDalamudRegions()}
-                className="pointer-events-none absolute inset-0 rounded-lg border border-white/35 bg-[color:var(--ui-accent)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_2px_10px_var(--ui-accent-glow)]"
+                className="pointer-events-none absolute inset-0 rounded-lg border border-white/40 bg-gradient-to-b from-[color:color-mix(in_srgb,var(--ui-accent)_86%,white_22%)] to-[color:var(--ui-accent)] shadow-[inset_0_1px_1px_rgba(255,255,255,0.58),inset_0_-1px_1px_rgba(255,255,255,0.16),0_2px_10px_var(--ui-accent-glow)] backdrop-blur-md"
               />
             )}
             <span className="relative z-10">{opt.label}</span>

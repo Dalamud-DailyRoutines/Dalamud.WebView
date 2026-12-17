@@ -1,6 +1,7 @@
 export { Badge, badgeVariants, type BadgeProps } from './components/badge';
 export { Button, buttonVariants, type ButtonProps } from './components/button';
 export { ColorPicker, type ColorPickerProps } from './components/color-picker';
+export { InlineCode, type InlineCodeProps } from './components/code';
 export { Input, type InputProps } from './components/input';
 export { Popover, type PopoverProps } from './components/popover';
 export {
@@ -8,6 +9,7 @@ export {
   type SegmentedControlProps,
   type SegmentedOption,
 } from './components/segmented-control';
+export { ScrollArea, type ScrollAreaProps } from './components/scroll-area';
 export { Select, type SelectOption, type SelectProps } from './components/select';
 export { Separator, type SeparatorProps } from './components/separator';
 export { Slider, type SliderChangeEvent, type SliderProps } from './components/slider';

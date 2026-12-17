@@ -2,6 +2,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '../utils';
 import { Popover } from './popover';
+import { ScrollArea } from './scroll-area';
 
 export interface SelectOption {
   readonly value: string;
@@ -79,8 +80,8 @@ export function Select({
       open={open && !disabled}
       onOpenChange={setOpen}
       align={align}
-      minWidth={isGrouped ? 260 : undefined}
-      maxHeight={isGrouped ? 300 : 260}
+      minWidth={isGrouped ? 310 : undefined}
+      maxHeight={isGrouped ? 320 : 260}
       trigger={
         <button
           type="button"
@@ -102,7 +103,7 @@ export function Select({
           }}
           className={cn(
             'inline-flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] text-left text-[color:var(--ui-text)] transition-colors hover:border-[color:var(--ui-accent)]/60 hover:bg-[color:var(--ui-surface-card-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45',
-            size === 'xs' ? 'h-7 px-2.5 text-[11px]' : 'h-8 px-2.5 text-xs',
+            size === 'xs' ? 'h-7 px-2.5 text-xs' : 'h-8 px-2.5 text-xs',
             className,
           )}
         >
@@ -129,9 +130,9 @@ export function Select({
                 data-dalamud-interactive=""
                 onClick={() => setActiveGroup(grp)}
                 className={cn(
-                  'cursor-pointer rounded-md border px-2 py-0.5 text-[10.5px] font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
+                  'cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
                   active
-                    ? 'border-[color:var(--ui-accent)]/60 bg-[color:var(--ui-accent-soft)] text-foreground'
+                    ? 'border-white/35 bg-gradient-to-b from-[color:color-mix(in_srgb,var(--ui-accent)_86%,white_20%)] to-[color:var(--ui-accent)] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_2px_8px_var(--ui-accent-glow)]'
                     : 'border-transparent text-[color:var(--ui-text-muted)] hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
                 )}
               >
@@ -141,8 +142,8 @@ export function Select({
           })}
         </div>
       )}
-      <div
-        className={cn('flex flex-col gap-0.5', isGrouped && 'max-h-48 overflow-y-auto pr-0.5')}
+      <ScrollArea
+        className={cn('flex flex-col gap-0.5', isGrouped && 'max-h-52 pr-0.5')}
         role="listbox"
       >
         {visibleOptions.map((opt) => {
@@ -172,7 +173,7 @@ export function Select({
             </button>
           );
         })}
-      </div>
+      </ScrollArea>
     </Popover>
   );
 }

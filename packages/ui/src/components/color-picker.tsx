@@ -218,7 +218,7 @@ export function ColorPicker({
           >
             <span className="absolute inset-0" style={{ background: value }} />
           </span>
-          <span className="max-w-44 truncate font-mono text-[11px]">{value}</span>
+          <span className="max-w-44 truncate font-mono text-xs">{value}</span>
           <ChevronDown className="size-3 shrink-0 text-[color:var(--ui-text-muted)]" />
         </button>
       }
@@ -243,7 +243,7 @@ export function ColorPicker({
 
         <div className="space-y-1.5">
           <div className="flex items-center gap-2">
-            <span className="w-6 font-mono text-[10px] text-[color:var(--ui-text-muted)]">H</span>
+            <span className="w-6 font-mono text-xs text-[color:var(--ui-text-muted)]">H</span>
             <Slider
               min={0}
               max={359}
@@ -259,7 +259,7 @@ export function ColorPicker({
 
           {showAlpha && (
             <div className="flex items-center gap-2">
-              <span className="w-6 font-mono text-[10px] text-[color:var(--ui-text-muted)]">A</span>
+              <span className="w-6 font-mono text-xs text-[color:var(--ui-text-muted)]">A</span>
               <Slider
                 min={0}
                 max={100}
@@ -283,7 +283,7 @@ export function ColorPicker({
                   onValueChange(swatch);
                 }}
                 className={cn(
-                  'size-5 cursor-pointer rounded-md border border-[color:var(--ui-border)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  'size-5.5 cursor-pointer rounded-md border border-[color:var(--ui-border)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
                   value.toLowerCase() === swatch.toLowerCase() && 'ring-2 ring-[color:var(--ui-accent)]',
                 )}
                 style={{ background: swatch }}
@@ -305,7 +305,7 @@ export function ColorPicker({
               onValueChange(trimmed);
             }
           }}
-          className="h-7 font-mono text-[11px]"
+          className="h-7 font-mono text-xs"
         />
       </div>
     </Popover>

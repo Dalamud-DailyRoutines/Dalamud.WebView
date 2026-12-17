@@ -20,6 +20,7 @@ export interface SliderProps {
   className?: string;
   'aria-label'?: string;
   onValueChange?: (value: number) => void;
+  onValueCommit?: (value: number) => void;
   onChange?: (event: SliderChangeEvent) => void;
 }
 
@@ -55,6 +56,7 @@ export function Slider({
   className,
   'aria-label': ariaLabel,
   onValueChange,
+  onValueCommit,
   onChange,
 }: SliderProps) {
   const safeMin = Number.isFinite(min) ? min : 0;
@@ -67,11 +69,14 @@ export function Slider({
 
   const rawCurrent = value !== undefined ? value : uncontrolledValue;
   const current = quantize(Number.isFinite(rawCurrent) ? rawCurrent : safeMin, safeMin, safeMax, step);
+  const latestValueRef = useRef(current);
+  latestValueRef.current = current;
   const percent = clamp(((current - safeMin) / (safeMax - safeMin)) * 100, 0, 100);
   const hasCustomTrackBg = Boolean(style?.background || style?.backgroundColor || style?.backgroundImage);
 
   const commit = (next: number) => {
     const quantized = quantize(next, safeMin, safeMax, step);
+    latestValueRef.current = quantized;
     if (value === undefined) {
       setUncontrolledValue(quantized);
     }
@@ -82,6 +87,7 @@ export function Slider({
         valueAsNumber: quantized,
       },
     });
+    return quantized;
   };
 
   const pickFromClientX = (clientX: number) => {
@@ -106,7 +112,10 @@ export function Slider({
   };
 
   const handlePointerUp = () => {
-    if (dragging) setDragging(false);
+    if (dragging) {
+      setDragging(false);
+      onValueCommit?.(latestValueRef.current);
+    }
   };
 
   const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -138,7 +147,8 @@ export function Slider({
     }
     if (next === null) return;
     e.preventDefault();
-    commit(next);
+    const committed = commit(next);
+    onValueCommit?.(committed);
   };
 
   return (
@@ -176,8 +186,8 @@ export function Slider({
         )}
         <span
           className={cn(
-            'pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/80 bg-gradient-to-b from-white to-white/85 shadow-[inset_0_1px_1px_rgba(255,255,255,0.75),0_2px_6px_rgba(0,0,0,0.4)] ring-2 ring-[color:var(--ui-accent)]/45 transition-transform group-hover:scale-105 group-focus-visible:ring-[color:var(--ui-accent)]',
-            dragging && 'scale-110 ring-[color:var(--ui-accent)]',
+            'pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/85 [background:var(--ui-glass-thumb-bg)] [box-shadow:var(--ui-glass-thumb-shadow)] backdrop-blur-md ring-2 ring-[color:var(--ui-accent)]/45 transition-transform group-hover:scale-105 group-focus-visible:ring-[color:var(--ui-accent)]',
+            dragging && 'scale-x-115 scale-y-95 ring-[color:var(--ui-accent)]',
           )}
           style={{ left: `${percent}%` }}
         />
