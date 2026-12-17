@@ -16,6 +16,7 @@
   --ui-surface-card: rgba(255, 255, 255, 0.055);
   --ui-surface-card-hover: rgba(255, 255, 255, 0.1);
   --ui-surface-popover: rgba(18, 21, 31, 0.94);
+  --ui-surface-table-header: #161924;
   --ui-secondary: rgba(255, 255, 255, 0.14);
   --ui-secondary-foreground: #e9ecf6;
   --ui-text: #f4f6fb;
@@ -92,6 +93,7 @@
     --ui-surface-card: rgba(255, 255, 255, 0.055);
     --ui-surface-card-hover: rgba(255, 255, 255, 0.1);
     --ui-surface-popover: rgba(18, 21, 31, 0.94);
+    --ui-surface-table-header: #161924;
     --ui-secondary: rgba(255, 255, 255, 0.14);
     --ui-secondary-foreground: #e9ecf6;
     --ui-text: #f4f6fb;
@@ -123,6 +125,7 @@
     --ui-surface-card: rgba(255, 255, 255, 0.62);
     --ui-surface-card-hover: rgba(15, 23, 42, 0.08);
     --ui-surface-popover: rgba(248, 250, 255, 0.96);
+    --ui-surface-table-header: #eef2fa;
     --ui-secondary: rgba(15, 23, 42, 0.09);
     --ui-secondary-foreground: #1e293b;
     --ui-text: #111827;

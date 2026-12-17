@@ -31,6 +31,7 @@ export {
   type TableRowProps,
 } from './components/table';
 export { Textarea, type TextareaProps } from './components/textarea';
+export { TogglePill, type TogglePillProps } from './components/toggle-pill';
 export { Tooltip, type TooltipProps } from './components/tooltip';
 export {
   DEFAULT_WINDOW_SHELL_LABELS,

@@ -13,7 +13,12 @@ export function Table({ className, containerClassName, ...props }: TableProps) {
         containerClassName,
       )}
     >
-      <div data-dalamud-interactive="" className="min-h-0 flex-1 overflow-auto">
+      {/* Keep top-right scrollbar corner aligned cleanly with opaque sticky header bar */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-0 right-0 left-0 z-[5] h-8 border-b border-[color:var(--ui-border)] bg-[color:var(--ui-surface-table-header)]"
+      />
+      <div data-dalamud-interactive="" className="relative z-10 min-h-0 flex-1 overflow-auto">
         <table
           className={cn('w-full border-separate border-spacing-0 text-left text-xs', className)}
           {...props}
@@ -29,7 +34,7 @@ export function TableHeader({ className, ...props }: TableHeaderProps) {
   return (
     <thead
       className={cn(
-        'text-[10.5px] font-semibold tracking-wide text-[color:var(--ui-text-muted)] uppercase [&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:border-b [&_th]:border-[color:var(--ui-border)] [&_th]:bg-[color:var(--ui-surface-popover)]',
+        'text-[10.5px] font-semibold tracking-wide text-[color:var(--ui-text-muted)] uppercase [&_th]:sticky [&_th]:top-0 [&_th]:z-20 [&_th]:h-8 [&_th]:border-b [&_th]:border-[color:var(--ui-border)] [&_th]:bg-[color:var(--ui-surface-table-header)] [&_th]:py-0 [&_th]:align-middle [&_th]:whitespace-nowrap',
         className,
       )}
       {...props}
@@ -65,7 +70,7 @@ export function TableRow({ className, ...props }: TableRowProps) {
 export type TableHeadProps = React.ThHTMLAttributes<HTMLTableCellElement>;
 
 export function TableHead({ className, ...props }: TableHeadProps) {
-  return <th className={cn('px-3 py-2 font-semibold', className)} {...props} />;
+  return <th className={cn('px-3 font-semibold', className)} {...props} />;
 }
 
 export type TableCellProps = React.TdHTMLAttributes<HTMLTableCellElement>;
