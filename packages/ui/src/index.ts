@@ -12,6 +12,7 @@ export {
 export { ScrollArea, type ScrollAreaProps } from './components/scroll-area';
 export { Select, type SelectOption, type SelectProps } from './components/select';
 export { Separator, type SeparatorProps } from './components/separator';
+export { Skeleton, type SkeletonProps } from './components/skeleton';
 export { Slider, type SliderChangeEvent, type SliderProps } from './components/slider';
 export { Surface, type SurfaceMaterial, type SurfaceProps } from './components/surface';
 export { Switch, type SwitchProps } from './components/switch';

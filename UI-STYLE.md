@@ -33,8 +33,10 @@ ui-style
 - `shell.layout.autospace`: Root text sets `text-autospace: normal;` for automatic CJK/Latin spacing; code blocks and
   `.font-mono` tables set `text-autospace: no-autospace;`.
 - `shell.layout.no-bleed-scroll`: Root viewports (`html`, `body`, `#root`) are transparent and `overflow: hidden`.
-  Place `overflow-y-auto` inside individual `min-h-0` `<Surface>` cards rather than scrolling the outer grid body,
+  Place scrollable regions inside individual `min-h-0` `<Surface>` cards rather than scrolling the outer grid body,
   so DX11 blur regions never bleed under the header or footer.
+- `shell.layout.scroll-fade`: Wrap vertical scroll lists and panes in `<ScrollArea>` so overflowing edges apply dynamic
+  top/bottom fade masks instead of hard-clipping against container borders.
 - `shell.layout.breakpoints`: Use overlay-calibrated Tailwind v4 breakpoints defined in `@dalamud-dr/ui/styles.css`:
   `xs: 360px`, `sm: 480px`, `md: 640px`, `lg: 800px`, `xl: 1024px`.
 
@@ -79,6 +81,13 @@ ui-style
   CSS theme tokens (`--ui-*`) instead of raw native `<select>` elements or ad-hoc inline button styles.
 - `controls.primitives.liquid-glass-active`: Keep tracks muted and apply Liquid Glass spring thumbs/capsules to active
   controls (`Switch`, `SegmentedControl`) rather than turning every static surface into high-refraction glass.
+- `controls.primitives.sibling-parity`: Treat UI as a component/DOM tree where sibling nodes of the same category
+  (buttons, filter chips, menu items, telemetry spans) share identical scale, typography, padding, and icon policy
+  (all-with-icon or none); opened popovers and cards inherit their parent's control scale.
+- `controls.primitives.single-state-signal`: Apply Occam's razor -- express each state once per item (never pair a
+  redundant status dot with a `Switch` on the same row) and omit helper prose when badges and controls speak clearly.
+- `controls.primitives.skeleton-loading`: Render structural `<Skeleton>` placeholders matching final card/row geometry
+  during preload and initial bridge hydration instead of plain "Loading..." text or empty jumping containers.
 
 ### `controls.theme`
 - `controls.theme.css-tokens-first`: Built-in and shared UI read semantic `--ui-*` CSS variables (`--ui-accent`,
@@ -130,7 +139,7 @@ ui-style
 
 | Domain | Rule Group | `@dalamud-dr/ui` Export | Reference Window |
 | :--- | :--- | :--- | :--- |
-| `shell` | `chrome`, `layout` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `shell` | `chrome`, `layout` | `WindowShell`, `ScrollArea`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
 | `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `InlineCode`, `Input`, `Skeleton`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
 | `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |

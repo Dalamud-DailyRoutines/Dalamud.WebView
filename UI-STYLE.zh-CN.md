@@ -30,8 +30,10 @@ ui-style
 - `shell.layout.autospace`：正文根容器启用 `text-autospace: normal;` 自动为中英文混排插入光学间距；代码堆栈与
   `.font-mono` 数据表格使用 `text-autospace: no-autospace;` 保持列对齐。
 - `shell.layout.no-bleed-scroll`：页面根节点（`html`、`body`、`#root`）必须保持透明与 `overflow: hidden`。
-  需要滚动的列表或正文必须在设置了 `min-h-0` 的单张 `<Surface>` 内部使用 `overflow-y-auto`，禁止滚动外层网格容器，
+  需要滚动的列表或正文必须在设置了 `min-h-0` 的单张 `<Surface>` 内部滚动，禁止滚动外层网格容器，
   确保 DX11 背景材质严格裁剪在 Header 与 Footer 之间而不穿模溢出。
+- `shell.layout.scroll-fade`：使用 `<ScrollArea>` 包裹纵向滚动列表与内容面板，通过动态顶部/底部渐隐遮罩提示存在
+  裁剪溢出，避免列表内容在容器边缘生硬切断。
 - `shell.layout.breakpoints`：统一使用 `@dalamud-dr/ui/styles.css` 定义的浮窗断点：`xs: 360px`、`sm: 480px`、
   `md: 640px`、`lg: 800px`、`xl: 1024px`。
 
@@ -72,6 +74,13 @@ ui-style
   禁止保留原生 HTML `<select>` 或零散自定义控件。
 - `controls.primitives.liquid-glass-active`：底槽保持克制的常规半透材质，仅在可滑动的活动滑块/选中胶囊（`Switch`、
   `SegmentedControl`）上使用 Liquid Glass 质感与弹簧动效。
+- `controls.primitives.sibling-parity`：以组件/DOM 树视角约束同级节点：同一类平级控件（按钮、筛选胶囊、菜单项、
+  遥测文本）必须保持一致的字号、内边距、高度与图标策略（要么统一带图标，要么全无）；展开的浮层与卡片应继承父级控件尺
+  度而非自动缩小一级。
+- `controls.primitives.single-state-signal`：遵循奥卡姆剃刀原则，每个条目只用一种明确控件表达同一状态（例如右侧
+  已有开关 `Switch` 时不再于左侧叠加红绿状态圆点），徽章与控件已自明语义时不堆砌辅助说明文字。
+- `controls.primitives.skeleton-loading`：首屏预加载与桥接数据水合阶段优先渲染贴合最终布局几何结构的 `<Skeleton>`
+  骨架占位，替代纯文本“Loading...”或空白容器导致的布局突跳。
 
 ### `controls.theme`
 - `controls.theme.css-tokens-first`：界面组件消费统一的 `--ui-*` CSS 主题令牌（`--ui-accent`、`--ui-surface-acrylic`、
@@ -119,7 +128,7 @@ ui-style
 
 | 域 | 规则组 | `@dalamud-dr/ui` 导出 | 参考示例视图 |
 | :--- | :--- | :--- | :--- |
-| `shell` | `chrome`, `layout` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `shell` | `chrome`, `layout` | `WindowShell`, `ScrollArea`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
 | `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `InlineCode`, `Input`, `Skeleton`, `Slider`, `Switch`, `SegmentedControl`, `Select`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
 | `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |
