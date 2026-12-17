@@ -1,4 +1,4 @@
-import { type HTMLAttributes } from 'react';
+import type { HTMLAttributes } from 'react';
 import { cn } from '../utils';
 
 export type SkeletonProps = HTMLAttributes<HTMLDivElement>;

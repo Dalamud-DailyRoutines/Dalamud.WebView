@@ -20,16 +20,23 @@ export interface SurfaceProps extends HTMLMotionProps<'div'> {
 }
 
 const MATERIAL_STYLES: Record<SurfaceMaterial, string> = {
-  acrylic:
-    'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-acrylic)] text-[color:var(--ui-text)]',
-  glass:
-    'rounded-[calc(var(--ui-radius-shell)+2px)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-glass)] text-[color:var(--ui-text)]',
-  gaussian:
-    'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-gaussian)] text-[color:var(--ui-text)]',
-  solid:
-    'rounded-[11px] border border-[#dfd8cc] bg-[#faf9f5] text-[#221f1c]',
-  passthrough:
-    'rounded-[var(--ui-radius-shell)] border-[1.5px] border-dashed border-white/60 bg-transparent text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.88)]',
+  acrylic: [
+    'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)]',
+    'bg-[color:var(--ui-surface-acrylic)] text-[color:var(--ui-text)]',
+  ].join(' '),
+  glass: [
+    'rounded-[calc(var(--ui-radius-shell)+2px)] border border-[color:var(--ui-border)]',
+    'bg-[color:var(--ui-surface-glass)] text-[color:var(--ui-text)]',
+  ].join(' '),
+  gaussian: [
+    'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)]',
+    'bg-[color:var(--ui-surface-gaussian)] text-[color:var(--ui-text)]',
+  ].join(' '),
+  solid: 'rounded-[11px] border border-[#dfd8cc] bg-[#faf9f5] text-[#221f1c]',
+  passthrough: [
+    'rounded-[var(--ui-radius-shell)] border-[1.5px] border-dashed border-white/60',
+    'bg-transparent text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.88)]',
+  ].join(' '),
 };
 
 export function Surface({

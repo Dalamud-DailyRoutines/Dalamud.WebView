@@ -61,8 +61,9 @@ ui-style
   （`gridCols={24}`）；卡片内部多列网格同样统一采用 `grid-cols-12` + `col-span-*`。
 - `shell.layout.autospace`：正文根容器启用 `text-autospace: normal;` 自动为中英文混排插入光学间距；代码与 `.font-mono` 表格
   使用 `text-autospace: no-autospace;` 保持列对齐。
-- `shell.layout.no-bleed-scroll`：页面根节点（`html`、`body`、`#root`）必须保持透明与 `overflow: hidden`。可滚动区域应
-  放置在带 `min-h-0` 的 `<Surface>` 内部并使用 `<ScrollArea>`（或 `<Table>`），防止 DX11 背景模糊穿透 Header/Footer。
+- `shell.layout.no-bleed-scroll`：页面根节点（`html`、`body`、`#root`）必须保持透明与 `overflow: hidden`。
+  可滚动区域应放置在带 `min-h-0` 的 `<Surface>` 内部并使用 `<ScrollArea>`（或 `<Table>`），
+  防止 DX11 背景模糊穿透 Header/Footer。
 - `shell.layout.breakpoints`：统一使用 `dalamud-ui.css` 定义的浮窗断点：`xs: 360px`、`sm: 480px`、`md: 640px`、
   `lg: 800px`、`xl: 1024px`。
 
@@ -137,8 +138,9 @@ ui-style
   生成图像，禁止向磁盘写入临时图片缓存。
 
 ### `runtime.storage`
-- `runtime.storage.no-local-storage`：每个 Dalamud 进程将 CEF 缓存隔离在 `cefCache/instances/pid_<PID>/`，重启后清理已退出
-  进程的目录。禁止使用浏览器 `localStorage` / `IndexedDB` 持久化配置，所有状态均须经 `IWebWindow.Bridge` 写回 C# 宿主。
+- `runtime.storage.no-local-storage`：每个 Dalamud 进程将 CEF 缓存隔离在 `cefCache/instances/pid_<PID>/`，
+  重启后清理已退出进程的目录。
+  禁止使用浏览器 `localStorage` / `IndexedDB` 持久化配置，所有状态均须经 `IWebWindow.Bridge` 写回 C# 宿主。
 
 ---
 
@@ -147,7 +149,7 @@ ui-style
 | 域 | 规则组 | `@dalamud-dr/ui` 导出 | 参考示例视图 |
 | :--- | :--- | :--- | :--- |
 | `foundations` | `similarity`, `hierarchy`, `anatomy`, `clarity` | `Switch`, `SegmentedControl`, `TogglePill`, `Select`, `Table`, `ScrollArea`, `Skeleton`, `InlineCode` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `shell` | `chrome`, `layout`, `sizing` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `shell` | `chrome`, `layout`, `sizing` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `@dalamud-dr/ui/styles.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
 | `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Popover`, `ColorPicker`, `Tooltip`, `Textarea`, `Separator`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
 | `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |

@@ -104,7 +104,11 @@ export function Select({
             }
           }}
           className={cn(
-            'inline-flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] text-left text-[color:var(--ui-text)] transition-colors hover:border-[color:var(--ui-accent)]/60 hover:bg-[color:var(--ui-surface-card-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45',
+            'inline-flex cursor-pointer items-center justify-between gap-2 rounded-lg border',
+            'border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] text-left',
+            'text-[color:var(--ui-text)] transition-colors hover:border-[color:var(--ui-accent)]/60',
+            'hover:bg-[color:var(--ui-surface-card-hover)] focus-visible:outline-none',
+            'focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45',
             size === 'xs' ? 'h-7 px-2.5 text-xs' : 'h-8 px-2.5 text-xs',
             className,
           )}
@@ -151,7 +155,9 @@ export function Select({
                 setOpen(false);
               }}
               className={cn(
-                'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5',
+                'text-left text-xs transition-colors focus-visible:outline-none',
+                'focus-visible:ring-1 focus-visible:ring-ring',
                 isSelected
                   ? 'bg-[color:var(--ui-accent-soft)] font-semibold text-foreground'
                   : 'text-foreground/85 hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',

@@ -8,6 +8,7 @@ import {
   useState,
 } from 'react';
 import { EASE_FOLD_EXIT, SPRING_SNAPPY, syncDalamudRegions } from '../motion';
+import { invokeTopLayerPopover } from '../top-layer';
 import { cn } from '../utils';
 import { Surface } from './surface';
 
@@ -31,18 +32,63 @@ interface AnchorRect {
   readonly width: number;
 }
 
-function invokePopoverMethod(el: HTMLElement | null, method: 'showPopover' | 'hidePopover') {
-  const hostEl = el as (HTMLElement & { showPopover?: () => void; hidePopover?: () => void }) | null;
-  if (!hostEl) return;
-  const isOpen = hostEl.matches?.(':popover-open');
-  if (method === 'showPopover' && isOpen) return;
-  if (method === 'hidePopover' && !isOpen) return;
-  try {
-    hostEl[method]?.();
-  } catch (err) {
-    // popover top-layer calls throw DOMException if detached mid-transition
-    if (!(err instanceof DOMException)) throw err;
+interface PopoverLayout {
+  readonly openAbove: boolean;
+  readonly top: number | 'auto';
+  readonly bottom: number | 'auto';
+  readonly left: number | 'auto';
+  readonly right: number | 'auto';
+  readonly minWidth: number;
+  readonly maxWidth: number;
+  readonly maxHeight: number;
+}
+
+function computePopoverLayout(
+  anchor: AnchorRect | null,
+  align: 'start' | 'end',
+  minWidthProp: number | undefined,
+  maxWidthProp: number,
+  maxHeight: number,
+): PopoverLayout {
+  const viewportH = typeof window !== 'undefined' ? window.innerHeight : 720;
+  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+
+  if (!anchor) {
+    const maxWidth = Math.max(140, Math.min(maxWidthProp, viewportW - 16));
+    return {
+      openAbove: false,
+      top: 24,
+      bottom: 'auto',
+      left: 8,
+      right: 'auto',
+      minWidth: Math.min(minWidthProp ?? 160, maxWidth),
+      maxWidth,
+      maxHeight: Math.max(120, maxHeight),
+    };
   }
+
+  const spaceBelow = Math.max(0, viewportH - anchor.bottom - 16);
+  const spaceAbove = Math.max(0, anchor.top - 16);
+  const openAbove = spaceBelow < maxHeight && spaceAbove > spaceBelow;
+  const clampedMaxHeight = Math.max(120, Math.min(maxHeight, openAbove ? spaceAbove : spaceBelow));
+
+  const isEnd = align === 'end';
+  const clampedLeft = isEnd ? undefined : Math.max(8, Math.round(anchor.left));
+  const clampedRight = isEnd ? Math.max(8, Math.round(viewportW - anchor.right)) : undefined;
+  const availWidth = isEnd ? anchor.right - 8 : viewportW - (clampedLeft ?? 8) - 8;
+  const maxWidth = Math.max(140, Math.min(maxWidthProp, Math.round(availWidth)));
+  const resolvedMinW = Math.max(minWidthProp ?? 0, anchor.width);
+
+  return {
+    openAbove,
+    top: openAbove ? 'auto' : Math.min(viewportH - 24, anchor.bottom + 6),
+    bottom: openAbove ? Math.max(8, viewportH - anchor.top + 6) : 'auto',
+    left: clampedLeft ?? 'auto',
+    right: clampedRight ?? 'auto',
+    minWidth: Math.min(resolvedMinW, maxWidth),
+    maxWidth,
+    maxHeight: clampedMaxHeight,
+  };
 }
 
 export function Popover({
@@ -85,12 +131,12 @@ export function Popover({
     const el = contentRef.current;
     if (!el) return;
     el.setAttribute('popover', 'manual');
-    invokePopoverMethod(el, 'showPopover');
+    invokeTopLayerPopover(el, 'showPopover');
   }, [open, anchor]);
 
   useEffect(() => {
     return () => {
-      invokePopoverMethod(contentRef.current, 'hidePopover');
+      invokeTopLayerPopover(contentRef.current, 'hidePopover');
     };
   }, []);
 
@@ -134,28 +180,13 @@ export function Popover({
     return () => cancelAnimationFrame(raf);
   }, [open, anchor]);
 
-  const viewportH = typeof window !== 'undefined' ? window.innerHeight : 720;
-  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
-  const spaceBelow = anchor ? Math.max(0, viewportH - anchor.bottom - 16) : maxHeight;
-  const spaceAbove = anchor ? Math.max(0, anchor.top - 16) : maxHeight;
-  const openAbove = anchor ? spaceBelow < maxHeight && spaceAbove > spaceBelow : false;
-  const clampedMaxHeight = Math.max(120, Math.min(maxHeight, openAbove ? spaceAbove : spaceBelow));
-  const resolvedMinW = anchor ? Math.max(minWidth ?? 0, anchor.width) : minWidth ?? 160;
-  const isEnd = align === 'end';
-  const clampedRight = anchor && isEnd ? Math.max(8, Math.round(viewportW - anchor.right)) : undefined;
-  const clampedLeft = anchor && !isEnd ? Math.max(8, Math.round(anchor.left)) : !anchor ? 8 : undefined;
-  const maxWidth = anchor
-    ? isEnd
-      ? Math.max(140, Math.min(maxWidthProp, Math.round(anchor.right - 8)))
-      : Math.max(140, Math.min(maxWidthProp, Math.round(viewportW - (clampedLeft ?? 8) - 8)))
-    : Math.max(140, Math.min(maxWidthProp, viewportW - 16));
-  const boundedMinW = Math.min(resolvedMinW, maxWidth);
+  const layout = computePopoverLayout(anchor, align, minWidth, maxWidthProp, maxHeight);
 
   const portalBody = (
     <AnimatePresence
       onExitComplete={() => {
         if (!openRef.current) {
-          invokePopoverMethod(contentRef.current, 'hidePopover');
+          invokeTopLayerPopover(contentRef.current, 'hidePopover');
           syncDalamudRegions();
         }
       }}
@@ -167,12 +198,12 @@ export function Popover({
           style={{
             position: 'fixed',
             margin: 0,
-            left: clampedLeft ?? 'auto',
-            right: clampedRight ?? 'auto',
-            top: openAbove ? 'auto' : Math.min(viewportH - 24, anchor.bottom + 6),
-            bottom: openAbove ? Math.max(8, viewportH - anchor.top + 6) : 'auto',
-            minWidth: boundedMinW,
-            maxWidth,
+            left: layout.left,
+            right: layout.right,
+            top: layout.top,
+            bottom: layout.bottom,
+            minWidth: layout.minWidth,
+            maxWidth: layout.maxWidth,
             background: 'transparent',
             border: 'none',
             padding: 0,
@@ -183,14 +214,15 @@ export function Popover({
           <Surface
             material="gaussian"
             blur={3.6}
-            initial={{ opacity: 0, y: openAbove ? 4 : -4, scale: 0.98 }}
+            initial={{ opacity: 0, y: layout.openAbove ? 4 : -4, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1, transition: SPRING_SNAPPY }}
-            exit={{ opacity: 0, y: openAbove ? 4 : -4, scale: 0.98, transition: EASE_FOLD_EXIT }}
+            exit={{ opacity: 0, y: layout.openAbove ? 4 : -4, scale: 0.98, transition: EASE_FOLD_EXIT }}
             onAnimationStart={syncDalamudRegions}
             data-dalamud-interactive=""
-            style={{ maxHeight: clampedMaxHeight }}
+            style={{ maxHeight: layout.maxHeight }}
             className={cn(
-              'overflow-y-auto border-[color:var(--ui-border)] bg-[color:var(--ui-surface-popover)] p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]',
+              'overflow-y-auto border-[color:var(--ui-border)] bg-[color:var(--ui-surface-popover)]',
+              'p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.45)]',
               className,
             )}
           >

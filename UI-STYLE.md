@@ -37,17 +37,17 @@ Four structural principles govern every layout and component decision:
 
 ### Control Selection Matrix
 
-| Intent | Canonical Primitive | Interaction Rule |
+| Intent | Primitive | Interaction Rule |
 | :--- | :--- | :--- |
-| Binary ON/OFF | `Switch` | Thumb uses Liquid Glass press stretch; no duplicate status dot on the same row |
-| Mutually exclusive 1-of-N (`<= 6` options) | `SegmentedControl` | Single-row sliding Liquid Glass lens when width allows; supports optional `badge` |
-| Mutually exclusive 1-of-N (`> 6` or grouped) | `Select` | Grouped tabs render as a single-line `SegmentedControl` inside `Popover` |
-| Independent multi-select filter toggles | `TogglePill` | State conveyed purely via Liquid Glass fill/contrast (`aria-pressed`), zero checkmarks |
-| Continuous numeric range | `Slider` | Live local preview via `onValueChange`; commit expensive host work via `onValueCommit` |
-| Tabular data with sticky headers | `Table` | Owns rounded frame, `border-separate`, opaque `--ui-surface-table-header`, scrollbar notch |
-| Scrollable vertical lists and panes | `ScrollArea` | Dynamic top/bottom `maskImage` fade hints when content overflows |
-| Preload and initial bridge hydration | `Skeleton` | Structural placeholders matching final card/row geometry; no bare "Loading..." text |
-| Inline slash commands and literals | `InlineCode` | Monospace bordered capsule matching input depth |
+| Binary ON/OFF | `Switch` | Liquid Glass press stretch; no duplicate dot on same row |
+| 1-of-N (`<= 6` options) | `SegmentedControl` | Single-row sliding lens when space allows; optional `badge` |
+| 1-of-N (`> 6` or grouped) | `Select` | Group tabs render as single-line `SegmentedControl` in `Popover` |
+| Multi-select filter toggles | `TogglePill` | State conveyed via fill/contrast (`aria-pressed`), zero checkmarks |
+| Continuous numeric range | `Slider` | Live preview via `onValueChange`; commit via `onValueCommit` |
+| Sticky-header table data | `Table` | Rounded clipping, `border-separate`, opaque header + corner fill |
+| Scrollable lists and panes | `ScrollArea` | Dynamic top/bottom `maskImage` fade hints on overflow |
+| Preload and hydration | `Skeleton` | Geometric placeholders; no bare "Loading..." text |
+| Inline slash commands | `InlineCode` | Monospace bordered capsule matching input depth |
 
 ---
 
@@ -88,7 +88,8 @@ Four structural principles govern every layout and component decision:
   - `glass`: focal cards, interactive canvases, and primary content panels above the 3D scene.
   - `gaussian` (`blur=3.6`): secondary cards, inspector logs, and footers without grain texture.
   - `solid`: high-contrast light/editorial surfaces where legibility over busy scenes is mandatory.
-  - `passthrough`: intentional transparent cutouts (`data-dalamud-passthrough`) forwarding clicks and camera drag.
+  - `passthrough`: intentional transparent cutouts (`data-dalamud-passthrough`) forwarding clicks and camera drag,
+    including folded window state.
 
 ### `materials.backdrop`
 - `materials.backdrop.transparent-root`: Keep page roots transparent (`background: transparent !important`) and declare
@@ -151,17 +152,17 @@ Four structural principles govern every layout and component decision:
 
 ### `runtime.storage`
 - `runtime.storage.no-local-storage`: Each Dalamud process isolates CEF storage under
-  `cefCache/instances/pid_<PID>/` and prunes exited PIDs on restart. Never persist settings in browser `localStorage`
-  or `IndexedDB`; persist durable state on C# through `IWebWindow.Bridge`.
+  `cefCache/instances/pid_<PID>/` and prunes exited PIDs on restart.
+  Never persist settings in browser `localStorage` or `IndexedDB`; persist durable state on C# through `IWebWindow.Bridge`.
 
 ---
 
 ## Quick Reference
 
-| Domain | Rule Group | `@dalamud-dr/ui` Export | Reference Window |
+| Domain | Rules | `@dalamud-dr/ui` Export | Reference |
 | :--- | :--- | :--- | :--- |
 | `foundations` | `similarity`, `hierarchy`, `anatomy`, `clarity` | `Switch`, `SegmentedControl`, `TogglePill`, `Select`, `Table`, `ScrollArea`, `Skeleton`, `InlineCode` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `shell` | `chrome`, `layout`, `sizing` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `dalamud-ui.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
+| `shell` | `chrome`, `layout`, `sizing` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `@dalamud-dr/ui/styles.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx) |
 | `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
-| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Popover`, `ColorPicker`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |
+| `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Popover`, `ColorPicker`, `Tooltip`, `Textarea`, `Separator`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
+| `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx) |

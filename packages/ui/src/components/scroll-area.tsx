@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { syncDalamudRegions } from '../motion';
 import { cn } from '../utils';
 
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
@@ -25,6 +26,22 @@ function assignRef<T>(ref: Ref<T> | undefined, value: T | null) {
   }
 }
 
+function buildMaskGradient(top: boolean, bottom: boolean, fadeSize: number): string | undefined {
+  if (top && bottom) {
+    return [
+      'linear-gradient(to bottom, transparent 0px,',
+      `#000 ${fadeSize}px, #000 calc(100% - ${fadeSize}px), transparent 100%)`,
+    ].join(' ');
+  }
+  if (top) {
+    return `linear-gradient(to bottom, transparent 0px, #000 ${fadeSize}px, #000 100%)`;
+  }
+  if (bottom) {
+    return `linear-gradient(to bottom, #000 0px, #000 calc(100% - ${fadeSize}px), transparent 100%)`;
+  }
+  return undefined;
+}
+
 export function ScrollArea({
   fadeSize = 20,
   innerRef,
@@ -35,6 +52,7 @@ export function ScrollArea({
   ...rest
 }: ScrollAreaProps) {
   const localRef = useRef<HTMLDivElement | null>(null);
+  const syncRafRef = useRef(0);
   const [edges, setEdges] = useState<{ top: boolean; bottom: boolean }>({
     top: false,
     bottom: false,
@@ -46,6 +64,14 @@ export function ScrollArea({
     const top = el.scrollTop > 2;
     const bottom = el.scrollHeight - el.clientHeight - el.scrollTop > 2;
     setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+  }, []);
+
+  const scheduleRegionSync = useCallback(() => {
+    if (syncRafRef.current !== 0) return;
+    syncRafRef.current = requestAnimationFrame(() => {
+      syncRafRef.current = 0;
+      syncDalamudRegions();
+    });
   }, []);
 
   useLayoutEffect(() => {
@@ -73,19 +99,13 @@ export function ScrollArea({
 
     return () => {
       if (rafId !== 0) cancelAnimationFrame(rafId);
+      if (syncRafRef.current !== 0) cancelAnimationFrame(syncRafRef.current);
       ro.disconnect();
       mo.disconnect();
     };
   }, [measure]);
 
-  const maskGradient =
-    edges.top && edges.bottom
-      ? `linear-gradient(to bottom, transparent 0px, #000 ${fadeSize}px, #000 calc(100% - ${fadeSize}px), transparent 100%)`
-      : edges.top
-        ? `linear-gradient(to bottom, transparent 0px, #000 ${fadeSize}px, #000 100%)`
-        : edges.bottom
-          ? `linear-gradient(to bottom, #000 0px, #000 calc(100% - ${fadeSize}px), transparent 100%)`
-          : undefined;
+  const maskGradient = buildMaskGradient(edges.top, edges.bottom, fadeSize);
 
   const mergedStyle: CSSProperties | undefined = maskGradient
     ? {
@@ -97,6 +117,7 @@ export function ScrollArea({
 
   const handleScroll = (e: UIEvent<HTMLDivElement>) => {
     measure();
+    scheduleRegionSync();
     onScroll?.(e);
   };
 

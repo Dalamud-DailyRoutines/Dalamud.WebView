@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react';
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
-import { cn } from '../utils';
+import { clamp, cn } from '../utils';
 import { Input } from './input';
 import { Popover } from './popover';
 import { Slider } from './slider';
@@ -38,10 +38,6 @@ const DEFAULT_SWATCHES = [
   '#f4f6fb',
   'rgba(18, 20, 28, 0.56)',
 ];
-
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n));
-}
 
 function parseColor(raw: string): RgbaColor {
   const s = raw.trim();
@@ -204,12 +200,19 @@ export function ColorPicker({
           data-dalamud-interactive=""
           onClick={() => setOpen((v) => !v)}
           className={cn(
-            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] px-2 text-xs text-[color:var(--ui-text)] transition-colors hover:border-[color:var(--ui-accent)]/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+            'inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border',
+            'border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] px-2',
+            'text-xs text-[color:var(--ui-text)] transition-colors',
+            'hover:border-[color:var(--ui-accent)]/60 focus-visible:outline-none',
+            'focus-visible:ring-1 focus-visible:ring-ring',
             className,
           )}
         >
           <span
-            className="relative size-4 shrink-0 overflow-hidden rounded border border-[color:var(--ui-border)] shadow-inner"
+            className={cn(
+              'relative size-4 shrink-0 overflow-hidden rounded',
+              'border border-[color:var(--ui-border)] shadow-inner',
+            )}
             style={{
               backgroundImage:
                 'repeating-conic-gradient(rgba(128,128,128,0.3) 0% 25%, transparent 0% 50%)',
@@ -230,13 +233,16 @@ export function ColorPicker({
           onPointerDown={handlePadPointerDown}
           onPointerMove={handlePadPointerMove}
           onPointerUp={handlePadPointerUp}
-          className="relative h-32 w-full cursor-crosshair overflow-hidden rounded-lg border border-white/18"
+          className="relative h-32 w-full cursor-crosshair overflow-hidden rounded-lg border border-[color:var(--ui-border)]"
           style={{ backgroundColor: hueHex }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-white to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />
           <div
-            className="pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white shadow-[0_0_4px_rgba(0,0,0,0.85)]"
+            className={cn(
+              'pointer-events-none absolute size-3.5 -translate-x-1/2 -translate-y-1/2',
+              'rounded-full border-2 border-white shadow-[0_0_4px_rgba(0,0,0,0.85)]',
+            )}
             style={{ left: `${hsva.s * 100}%`, top: `${(1 - hsva.v) * 100}%` }}
           />
         </div>
@@ -283,7 +289,9 @@ export function ColorPicker({
                   onValueChange(swatch);
                 }}
                 className={cn(
-                  'size-5.5 cursor-pointer rounded-md border border-[color:var(--ui-border)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  'size-5.5 cursor-pointer rounded-md border border-[color:var(--ui-border)]',
+                  'transition-transform hover:scale-110 focus-visible:outline-none',
+                  'focus-visible:ring-1 focus-visible:ring-ring',
                   value.toLowerCase() === swatch.toLowerCase() && 'ring-2 ring-[color:var(--ui-accent)]',
                 )}
                 style={{ background: swatch }}

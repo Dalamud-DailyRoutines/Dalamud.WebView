@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { invokeTopLayerPopover } from '../top-layer';
 import { cn } from '../utils';
 
 export interface TooltipProps {
@@ -25,17 +26,6 @@ interface TooltipCoords {
   top?: number;
   bottom?: number;
   transform?: string;
-}
-
-function invokePopover(el: HTMLDivElement | null, method: 'showPopover' | 'hidePopover'): void {
-  if (!el) return;
-  const fn = (el as unknown as Record<string, unknown>)[method];
-  if (typeof fn !== 'function') return;
-  try {
-    (fn as () => void).call(el);
-  } catch {
-    // ignore DOM state errors if element was detached or already hidden
-  }
 }
 
 function computeCoords(rect: DOMRect, side: 'top' | 'bottom' | 'left' | 'right'): TooltipCoords {
@@ -108,7 +98,7 @@ export function Tooltip({
   useEffect(() => {
     return () => {
       clearTimer();
-      invokePopover(tipRef.current, 'hidePopover');
+      invokeTopLayerPopover(tipRef.current, 'hidePopover');
     };
   }, []);
 
@@ -117,7 +107,7 @@ export function Tooltip({
     const el = tipRef.current;
     if (!el) return;
     el.setAttribute('popover', 'manual');
-    invokePopover(el, 'showPopover');
+    invokeTopLayerPopover(el, 'showPopover');
   }, [open, coords]);
 
   useEffect(() => {
@@ -170,7 +160,7 @@ export function Tooltip({
       <AnimatePresence
         onExitComplete={() => {
           if (!openRef.current) {
-            invokePopover(tipRef.current, 'hidePopover');
+            invokeTopLayerPopover(tipRef.current, 'hidePopover');
           }
         }}
       >
@@ -200,7 +190,9 @@ export function Tooltip({
               exit={{ opacity: 0, scale: 0.96 }}
               transition={{ duration: 0.1 }}
               className={cn(
-                'max-w-72 whitespace-pre-wrap break-words rounded-lg border border-[color:var(--ui-border)] bg-[color:var(--ui-surface-popover)] px-2 py-1 text-[11px] font-medium text-[color:var(--ui-text)] shadow-lg',
+                'max-w-72 whitespace-pre-wrap break-words rounded-lg border',
+                'border-[color:var(--ui-border)] bg-[color:var(--ui-surface-popover)]',
+                'px-2 py-1 text-[11px] font-medium text-[color:var(--ui-text)] shadow-lg',
                 className,
               )}
             >

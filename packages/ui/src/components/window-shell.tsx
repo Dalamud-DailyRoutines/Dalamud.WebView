@@ -30,6 +30,8 @@ export const DEFAULT_WINDOW_SHELL_LABELS: WindowShellLabels = {
   resizeHint: 'Drag corner to resize',
 };
 
+export type FooterSurfaceMaterial = Exclude<SurfaceMaterial, 'glass' | 'passthrough'>;
+
 export interface WindowShellProps {
   index?: string;
   title: string;
@@ -45,7 +47,7 @@ export interface WindowShellProps {
   footerLeft?: ReactNode;
   footerRight?: ReactNode;
   keepFooterRightOnCompact?: boolean;
-  footerMaterial?: Exclude<SurfaceMaterial, 'glass' | 'passthrough'>;
+  footerMaterial?: FooterSurfaceMaterial;
   showFooter?: boolean;
   headerClassName?: string;
   bodyClassName?: string;
@@ -55,6 +57,153 @@ export interface WindowShellProps {
   onClose?: () => void;
   labels?: Partial<WindowShellLabels>;
   children: ReactNode;
+}
+
+function WindowShellHeader({
+  index,
+  title,
+  headerActions,
+  hasOverflow,
+  headerOverflow,
+  inlineOverflowClass,
+  toggleOverflowClass,
+  overflowOpen,
+  onToggleOverflow,
+  folded,
+  onToggleFold,
+  onClose,
+  labels,
+  headerStyle,
+  headerClassName,
+}: {
+  index?: string;
+  title: string;
+  headerActions?: ReactNode;
+  hasOverflow: boolean;
+  headerOverflow?: ReactNode;
+  inlineOverflowClass: string;
+  toggleOverflowClass: string;
+  overflowOpen: boolean;
+  onToggleOverflow: () => void;
+  folded: boolean;
+  onToggleFold: () => void;
+  onClose: () => void;
+  labels: WindowShellLabels;
+  headerStyle?: CSSProperties;
+  headerClassName?: string;
+}) {
+  return (
+    <Surface
+      material="acrylic"
+      blur={3.2}
+      noise={0.12}
+      data-dalamud-drag=""
+      style={headerStyle}
+      className={cn(
+        'z-10 flex shrink-0 cursor-move items-center justify-between gap-2',
+        'rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2',
+        headerClassName,
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2">
+        {index && (
+          <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
+            {index}
+          </Badge>
+        )}
+        <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
+          {title}
+        </span>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-1.5" data-dalamud-no-drag="">
+        {headerActions}
+        {hasOverflow && (
+          <>
+            <div className={inlineOverflowClass}>{headerOverflow}</div>
+            <Button
+              variant={overflowOpen ? 'pillActive' : 'pill'}
+              size="xs"
+              className={toggleOverflowClass}
+              onClick={onToggleOverflow}
+            >
+              <SlidersHorizontal className="size-3" />
+              <span className="hidden sm:inline">{labels.controls}</span>
+            </Button>
+          </>
+        )}
+        <Tooltip content={folded ? labels.expandPanel : labels.foldPanel} side="bottom">
+          <Button
+            id="btnFold"
+            variant="secondary"
+            size="icon"
+            aria-label={folded ? labels.expandPanel : labels.foldPanel}
+            onClick={onToggleFold}
+          >
+            {folded ? <Plus className="size-3.5" /> : <Minus className="size-3.5" />}
+          </Button>
+        </Tooltip>
+        <Tooltip content={labels.closeWindow} side="bottom">
+          <Button
+            id="btnClose"
+            variant="secondary"
+            size="icon"
+            aria-label={labels.closeWindow}
+            className="hover:bg-destructive hover:text-white"
+            onClick={onClose}
+          >
+            <X className="size-3.5" />
+          </Button>
+        </Tooltip>
+      </div>
+    </Surface>
+  );
+}
+
+function WindowShellFooter({
+  footerMaterial,
+  footerLeft,
+  footerRight,
+  hideRightOnCompact,
+  resizeHint,
+}: {
+  footerMaterial: FooterSurfaceMaterial;
+  footerLeft?: ReactNode;
+  footerRight?: ReactNode;
+  hideRightOnCompact: boolean;
+  resizeHint: string;
+}) {
+  return (
+    <Surface
+      material={footerMaterial}
+      className={cn(
+        'footer-bar group relative z-10 flex shrink-0 items-center justify-between',
+        'gap-2 pl-3 pr-7 py-1.5 text-[11.5px]',
+        footerMaterial === 'solid' ? 'text-[#221f1c]' : 'text-foreground/90',
+      )}
+    >
+      <div className="flex min-w-0 items-center gap-2">{footerLeft}</div>
+      <div
+        className={cn(
+          'min-w-0 items-center gap-2',
+          hideRightOnCompact ? 'hidden sm:flex shrink-0' : 'flex shrink',
+        )}
+      >
+        {footerRight}
+      </div>
+      <Tooltip content={resizeHint} side="left" triggerClassName="absolute right-1.5 bottom-1.5">
+        <div
+          data-dalamud-resize="se"
+          aria-label={resizeHint}
+          className={cn(
+            'h-3 w-3 cursor-nwse-resize rounded-br-[4px] border-r-2 border-b-2',
+            'border-[color:var(--ui-accent)]/60 opacity-65 transition-all duration-150',
+            'group-hover:scale-105 group-hover:border-[color:var(--ui-accent)] group-hover:opacity-100',
+          )}
+        />
+      </Tooltip>
+    </Surface>
+  );
 }
 
 export function WindowShell({
@@ -72,7 +221,7 @@ export function WindowShell({
   footerLeft,
   footerRight,
   keepFooterRightOnCompact = false,
-  footerMaterial = 'acrylic',
+  footerMaterial = 'gaussian',
   showFooter = true,
   headerClassName,
   bodyClassName,
@@ -97,13 +246,10 @@ export function WindowShell({
 
   const handleClose = onClose ?? (() => window.dalamud?.window?.close());
   const gridClass = gridCols === 24 ? 'grid-cols-24' : 'grid-cols-12';
-  const inlineOverflowClass =
-    overflowBreakpoint === 'md'
-      ? 'hidden items-center gap-1.5 md:flex'
-      : 'hidden items-center gap-1.5 lg:flex';
-  const toggleOverflowClass = overflowBreakpoint === 'md' ? 'md:hidden' : 'lg:hidden';
-  const drawerVisibilityClass = overflowBreakpoint === 'md' ? 'md:hidden' : 'lg:hidden';
-  const hideFooterRightOnCompact = !!footerLeft && !keepFooterRightOnCompact;
+  const bpPrefix = overflowBreakpoint === 'md' ? 'md' : 'lg';
+  const inlineOverflowClass = `hidden items-center gap-1.5 ${bpPrefix}:flex`;
+  const toggleOverflowClass = `${bpPrefix}:hidden`;
+  const hideRightOnCompact = Boolean(footerLeft) && !keepFooterRightOnCompact;
 
   return (
     <div
@@ -111,69 +257,23 @@ export function WindowShell({
       style={{ minWidth, minHeight, maxWidth, maxHeight }}
       className="flex h-full w-full flex-col gap-2 overflow-hidden p-2 sm:gap-2.5 sm:p-3"
     >
-      <Surface
-        material="acrylic"
-        blur={3.2}
-        noise={0.12}
-        data-dalamud-drag=""
-        style={headerStyle}
-        className={cn(
-          'z-10 flex shrink-0 cursor-move items-center justify-between gap-2 rounded-xl px-2.5 py-1.5 sm:px-3 sm:py-2',
-          headerClassName,
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-2">
-          {index && (
-            <Badge variant="secondary" className="shrink-0 font-mono text-[10px]">
-              {index}
-            </Badge>
-          )}
-          <span className="truncate text-[13px] font-bold tracking-tight text-foreground">
-            {title}
-          </span>
-        </div>
-
-        <div className="flex shrink-0 items-center gap-1.5" data-dalamud-no-drag="">
-          {headerActions}
-          {headerOverflow && (
-            <>
-              <div className={inlineOverflowClass}>{headerOverflow}</div>
-              <Button
-                variant={overflowOpen ? 'pillActive' : 'pill'}
-                size="xs"
-                className={toggleOverflowClass}
-                onClick={() => setOverflowOpen((v) => !v)}
-              >
-                <SlidersHorizontal className="size-3" />
-                <span className="hidden sm:inline">{labels.controls}</span>
-              </Button>
-            </>
-          )}
-          <Tooltip content={folded ? labels.expandPanel : labels.foldPanel} side="bottom">
-            <Button
-              id="btnFold"
-              variant="secondary"
-              size="icon"
-              aria-label={folded ? labels.expandPanel : labels.foldPanel}
-              onClick={() => setFolded(!folded)}
-            >
-              {folded ? <Plus className="size-3.5" /> : <Minus className="size-3.5" />}
-            </Button>
-          </Tooltip>
-          <Tooltip content={labels.closeWindow} side="bottom">
-            <Button
-              id="btnClose"
-              variant="secondary"
-              size="icon"
-              aria-label={labels.closeWindow}
-              className="hover:bg-destructive hover:text-white"
-              onClick={handleClose}
-            >
-              <X className="size-3.5" />
-            </Button>
-          </Tooltip>
-        </div>
-      </Surface>
+      <WindowShellHeader
+        index={index}
+        title={title}
+        headerActions={headerActions}
+        hasOverflow={Boolean(headerOverflow)}
+        headerOverflow={headerOverflow}
+        inlineOverflowClass={inlineOverflowClass}
+        toggleOverflowClass={toggleOverflowClass}
+        overflowOpen={overflowOpen}
+        onToggleOverflow={() => setOverflowOpen((v) => !v)}
+        folded={folded}
+        onToggleFold={() => setFolded(!folded)}
+        onClose={handleClose}
+        labels={labels}
+        headerStyle={headerStyle}
+        headerClassName={headerClassName}
+      />
 
       <AnimatePresence initial={false} mode="popLayout">
         {!folded ? (
@@ -200,7 +300,7 @@ export function WindowShell({
                   onAnimationStart={syncDalamudRegions}
                   onUpdate={syncDalamudRegions}
                   onAnimationComplete={syncDalamudRegions}
-                  className={cn('shrink-0', drawerVisibilityClass)}
+                  className={cn('shrink-0', toggleOverflowClass)}
                 >
                   <Surface
                     material="acrylic"
@@ -229,32 +329,13 @@ export function WindowShell({
             </motion.div>
 
             {showFooter && (
-              <Surface
-                material={footerMaterial}
-                blur={footerMaterial === 'solid' ? undefined : 3.6}
-                noise={footerMaterial === 'acrylic' ? 0.1 : undefined}
-                className={cn(
-                  'footer-bar group relative z-10 flex shrink-0 items-center justify-between gap-2 pl-3 pr-7 py-1.5 text-[11.5px]',
-                  footerMaterial === 'solid' ? 'text-[#221f1c]' : 'text-foreground/90',
-                )}
-              >
-                <div className="flex min-w-0 items-center gap-2">{footerLeft}</div>
-                <div
-                  className={cn(
-                    'min-w-0 items-center gap-2',
-                    hideFooterRightOnCompact ? 'hidden sm:flex shrink-0' : 'flex shrink',
-                  )}
-                >
-                  {footerRight}
-                </div>
-                <Tooltip content={labels.resizeHint} side="left" triggerClassName="absolute right-1.5 bottom-1.5">
-                  <div
-                    data-dalamud-resize="se"
-                    aria-label={labels.resizeHint}
-                    className="h-3 w-3 cursor-nwse-resize rounded-br-[4px] border-r-2 border-b-2 border-[color:var(--ui-accent)]/60 opacity-65 transition-all duration-150 group-hover:scale-105 group-hover:border-[color:var(--ui-accent)] group-hover:opacity-100"
-                  />
-                </Tooltip>
-              </Surface>
+              <WindowShellFooter
+                footerMaterial={footerMaterial}
+                footerLeft={footerLeft}
+                footerRight={footerRight}
+                hideRightOnCompact={hideRightOnCompact}
+                resizeHint={labels.resizeHint}
+              />
             )}
           </motion.div>
         ) : (

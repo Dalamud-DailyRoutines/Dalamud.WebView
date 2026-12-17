@@ -1,5 +1,11 @@
-import { type CSSProperties, type KeyboardEvent, type PointerEvent as ReactPointerEvent, useRef, useState } from 'react';
-import { cn } from '../utils';
+import {
+  type CSSProperties,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  useRef,
+  useState,
+} from 'react';
+import { clamp, cn } from '../utils';
 
 export interface SliderChangeEvent {
   readonly target: {
@@ -22,10 +28,6 @@ export interface SliderProps {
   onValueChange?: (value: number) => void;
   onValueCommit?: (value: number) => void;
   onChange?: (event: SliderChangeEvent) => void;
-}
-
-function clamp(n: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, n));
 }
 
 function countStepDecimals(step: number): number {
@@ -168,7 +170,8 @@ export function Slider({
       onPointerCancel={handlePointerUp}
       onKeyDown={handleKeyDown}
       className={cn(
-        'group relative flex h-5 w-full min-w-0 flex-1 touch-none select-none items-center px-2 focus-visible:outline-none',
+        'group relative flex h-5 w-full min-w-0 flex-1 touch-none',
+        'select-none items-center px-2 focus-visible:outline-none',
         disabled ? 'pointer-events-none cursor-default opacity-45' : 'cursor-pointer',
         className,
       )}
@@ -186,7 +189,11 @@ export function Slider({
         )}
         <span
           className={cn(
-            'pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/85 [background:var(--ui-glass-thumb-bg)] [box-shadow:var(--ui-glass-thumb-shadow)] backdrop-blur-md ring-2 ring-[color:var(--ui-accent)]/45 transition-transform group-hover:scale-105 group-focus-visible:ring-[color:var(--ui-accent)]',
+            'pointer-events-none absolute top-1/2 size-4 -translate-x-1/2 -translate-y-1/2',
+            'rounded-full border border-white/85 [background:var(--ui-glass-thumb-bg)]',
+            '[box-shadow:var(--ui-glass-thumb-shadow)] backdrop-blur-md',
+            'ring-2 ring-[color:var(--ui-accent)]/45 transition-transform',
+            'group-hover:scale-105 group-focus-visible:ring-[color:var(--ui-accent)]',
             dragging && 'scale-x-115 scale-y-95 ring-[color:var(--ui-accent)]',
           )}
           style={{ left: `${percent}%` }}

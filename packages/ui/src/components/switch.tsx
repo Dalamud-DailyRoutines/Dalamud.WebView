@@ -34,10 +34,19 @@ export function Switch({
       onPointerCancel={() => setPressed(false)}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border p-0.5 backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45',
+        'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full',
+        'border p-0.5 backdrop-blur-md transition-all focus-visible:outline-none',
+        'focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-45',
         checked
-          ? 'border-[color:color-mix(in_srgb,var(--ui-accent)_85%,white_20%)] bg-[color:color-mix(in_srgb,var(--ui-accent)_72%,transparent)] shadow-[inset_0_1px_2px_rgba(255,255,255,0.28),0_0_10px_var(--ui-accent-glow)]'
-          : 'border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)] shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] hover:bg-[color:var(--ui-surface-card-hover)]',
+          ? [
+              'border-[color:color-mix(in_srgb,var(--ui-accent)_85%,white_20%)]',
+              'bg-[color:color-mix(in_srgb,var(--ui-accent)_72%,transparent)]',
+              'shadow-[inset_0_1px_2px_rgba(255,255,255,0.28),0_0_10px_var(--ui-accent-glow)]',
+            ]
+          : [
+              'border-[color:var(--ui-border)] bg-[color:var(--ui-surface-control)]',
+              'shadow-[inset_0_1px_2px_rgba(0,0,0,0.2)] hover:bg-[color:var(--ui-surface-card-hover)]',
+            ],
         className,
       )}
     >
@@ -50,7 +59,8 @@ export function Switch({
         transition={SPRING_SNAPPY}
         onAnimationComplete={() => syncDalamudRegions()}
         className={cn(
-          'pointer-events-none block size-4.5 rounded-full border border-white/80 [background:var(--ui-glass-thumb-bg)] [box-shadow:var(--ui-glass-thumb-shadow)] backdrop-blur-md',
+          'pointer-events-none block size-4.5 rounded-full border border-white/80',
+          '[background:var(--ui-glass-thumb-bg)] [box-shadow:var(--ui-glass-thumb-shadow)] backdrop-blur-md',
           checked && 'ml-auto',
         )}
       />
