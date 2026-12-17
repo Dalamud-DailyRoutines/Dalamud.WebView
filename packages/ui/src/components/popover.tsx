@@ -18,6 +18,7 @@ export interface PopoverProps {
   children: ReactNode;
   align?: 'start' | 'end';
   minWidth?: number;
+  maxWidth?: number;
   maxHeight?: number;
   className?: string;
 }
@@ -51,6 +52,7 @@ export function Popover({
   children,
   align = 'start',
   minWidth,
+  maxWidth: maxWidthProp = 360,
   maxHeight = 280,
   className,
 }: PopoverProps) {
@@ -144,9 +146,9 @@ export function Popover({
   const clampedLeft = anchor && !isEnd ? Math.max(8, Math.round(anchor.left)) : !anchor ? 8 : undefined;
   const maxWidth = anchor
     ? isEnd
-      ? Math.max(140, Math.min(360, Math.round(anchor.right - 8)))
-      : Math.max(140, Math.min(360, Math.round(viewportW - (clampedLeft ?? 8) - 8)))
-    : Math.max(140, Math.min(360, viewportW - 16));
+      ? Math.max(140, Math.min(maxWidthProp, Math.round(anchor.right - 8)))
+      : Math.max(140, Math.min(maxWidthProp, Math.round(viewportW - (clampedLeft ?? 8) - 8)))
+    : Math.max(140, Math.min(maxWidthProp, viewportW - 16));
   const boundedMinW = Math.min(resolvedMinW, maxWidth);
 
   const portalBody = (

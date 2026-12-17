@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { cn } from '../utils';
 import { Popover } from './popover';
 import { ScrollArea } from './scroll-area';
+import { SegmentedControl } from './segmented-control';
 
 export interface SelectOption {
   readonly value: string;
@@ -81,6 +82,7 @@ export function Select({
       onOpenChange={setOpen}
       align={align}
       minWidth={isGrouped ? 310 : undefined}
+      maxWidth={isGrouped ? 580 : 360}
       maxHeight={isGrouped ? 320 : 260}
       trigger={
         <button
@@ -120,26 +122,14 @@ export function Select({
       }
     >
       {isGrouped && (
-        <div className="mb-1.5 flex flex-wrap gap-1 border-b border-[color:var(--ui-border-subtle)] pb-2">
-          {groups.map((grp) => {
-            const active = grp === activeGroup;
-            return (
-              <button
-                key={grp}
-                type="button"
-                data-dalamud-interactive=""
-                onClick={() => setActiveGroup(grp)}
-                className={cn(
-                  'cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
-                  active
-                    ? 'border-white/35 bg-gradient-to-b from-[color:color-mix(in_srgb,var(--ui-accent)_86%,white_20%)] to-[color:var(--ui-accent)] text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_2px_8px_var(--ui-accent-glow)]'
-                    : 'border-transparent text-[color:var(--ui-text-muted)] hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
-                )}
-              >
-                {grp}
-              </button>
-            );
-          })}
+        <div className="mb-1.5 overflow-x-auto border-b border-[color:var(--ui-border-subtle)] pb-2">
+          <SegmentedControl
+            size="xs"
+            value={activeGroup}
+            options={groups.map((grp) => ({ value: grp, label: grp }))}
+            onValueChange={setActiveGroup}
+            className="flex-nowrap"
+          />
         </div>
       )}
       <ScrollArea
