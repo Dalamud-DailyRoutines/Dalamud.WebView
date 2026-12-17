@@ -130,6 +130,11 @@ ui-style
   - `Bridge.PublishStream` / `channel(..., { transport: 'stream' })`：高频二进制共享内存流（3D 实体、实时遥测）。
 
 ### `runtime.lifecycle`
+- `runtime.lifecycle.open-hidden-gc`：以 `IsOpen` 作为可回收生命周期边界，以 `IsHidden` 作为开发者控制的后台热驻留开关：
+  - `IsOpen = true && IsHidden = false`：正常窗口（`IsVisible` 额外叠加过场、GPose 与隐藏 UI 状态）。
+  - `IsOpen = true && IsHidden = true`：后台热驻留（暂停离屏绘制、CPU 归零且豁免闲置 GC）。
+  - `IsOpen = false`：未打开前保持 `Dormant`；关窗满 30s 自动回收 CEF 表面（`IsDormant = true`），全部窗口归零满 30s
+    自动关闭 `CEFHost`。可调用 `ReclaimSurface()` 或 `CollectIdleSurfaces(true)` 立即触发回收。
 - `runtime.lifecycle.pause-when-hidden`：订阅 `IWebWindow.VisibilityChanged` / `FocusChanged`（或 React 钩子
   `useDalamudWindowVisibility()` / `useDalamudWindowFocus()`），在窗口不可见时自动静音并暂停高频推流与渲染循环。
 

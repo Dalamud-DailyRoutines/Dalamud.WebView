@@ -142,6 +142,11 @@ Four structural principles govern every layout and component decision:
   - `Bridge.PublishStream` / `channel(..., { transport: 'stream' })`: high-rate binary streams (3D entities, telemetry).
 
 ### `runtime.lifecycle`
+- `runtime.lifecycle.open-hidden-gc`: Keep `IsOpen` as the lifecycle/GC boundary and `IsHidden` as warm standby:
+  - `IsOpen = true && IsHidden = false`: active window (`IsVisible` also folds cutscene/GPose/Scroll Lock hide).
+  - `IsOpen = true && IsHidden = true`: warm background standby (pauses CEF painting, CPU 0%, exempt from GC).
+  - `IsOpen = false`: dormant before first open; closed windows enter 30s Surface GC (`IsDormant = true`), and 30s
+    with zero active surfaces stops idle `CEFHost`. Call `ReclaimSurface()` or `CollectIdleSurfaces(true)` to run now.
 - `runtime.lifecycle.pause-when-hidden`: Subscribe to `IWebWindow.VisibilityChanged` / `FocusChanged` (or
   `useDalamudWindowVisibility()` / `useDalamudWindowFocus()`) to mute audio, pause streams, and suspend render loops
   while hidden.

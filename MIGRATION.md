@@ -83,7 +83,7 @@ win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
 ```
 
 - **Size presets & memory**: Use `WebWindowSizes.Sm` (`480x400`), `WebWindowSizes.Md` (`640x460`), `WebWindowSizes.Lg` (`840x520`), or any custom `Vector2`. ImGui `FirstUseEver` persists user size and position automatically across reloads; set `RememberLayout = false` for temporary popups.
-- **Lifecycle hooks & mute/pause/save**: `IWebWindow` exposes `IsVisible`, `IsFocused`, `Opened`, `Closed`, `VisibilityChanged`, and `FocusChanged` (edge-triggered, deduplicated across game UI hide states such as cutscenes and GPose). Use them directly in plugin code for:
+- **Lifecycle hooks, `IsHidden`, & two-stage GC**: `IWebWindow` exposes `IsOpen`, `IsHidden`, `IsDormant`, `IsVisible`, `IsFocused`, `Opened`, `Closed`, `VisibilityChanged`, and `FocusChanged` (edge-triggered across UI hide states). Keep `IsOpen = true` with `IsHidden = true` when a plugin needs warm background execution (paused painting, exempt from GC); when `IsOpen = false`, Dalamud reclaims idle CEF surfaces after 30s (`IsDormant = true`) and stops idle `CEFHost` 30s after the last surface hibernates, rehydrating C# `Bridge.SetState` / stream channels automatically upon reopen (call `win.ReclaimSurface()` or `webView.CollectIdleSurfaces(true)` to run GC immediately). Use lifecycle hooks directly for:
   - **Auto-mute on hide**: `win.VisibilityChanged += visible => win.IsAudioMuted = !visible;`
   - **Pause high-rate streams**: gate per-frame pushes on `win.IsVisible` ([ExampleStateSyncService.cs](examples/WebViewExample/Bridge/ExampleStateSyncService.cs)).
   - **Persist on close**: subscribe to `win.Closed += () => config.Save(...)`.

@@ -9,6 +9,8 @@ import type {
 
 export const FALLBACK_WINDOW_STATE: DalamudWindowState = Object.freeze({
   isOpen: true,
+  isHidden: false,
+  isDormant: false,
   isVisible: true,
   isTopMost: false,
   isPinned: false,

@@ -43,7 +43,7 @@ Dalamud.WebView
 ## 核心能力（v3 API）
 
 - **职责分离的通信桥（`IWebWindow.Bridge`）**：统一通过 `win.Bridge` 访问命令 RPC（`RegisterCommand` / `invoke`）、单次事件（`Emit` / `Listen`）、低频响应式状态（`SetState` / `useDalamudChannel`）以及高频二进制共享内存流（`PublishStream` / `channel(..., { transport: 'stream' })`）。
-- **正交生命周期钩子**：通过 `IWebWindow` 上的 `Opened`、`Closed`、`VisibilityChanged`、`FocusChanged` 事件及 `IsVisible` / `IsFocused` 属性，即可在插件侧自然实现“隐藏自动静音”（`win.IsAudioMuted = !visible`）、“不可见时暂停推流”和“关闭自动保存配置”等逻辑，无需宿主特化开关。前端可通过 `useDalamudWindowVisibility()` 和 `useDalamudWindowFocus()` 响应式订阅。
+- **正交生命周期与两级回收（`30s + 30s`）**：以 `IsOpen` 作为可回收边界（`IsOpen = false` 后 30 秒自动回收对应 CEF 表面，全部表面归零 30 秒后自动关闭空闲 `CEFHost`），需要后台音频或秒开常驻时设 `IsOpen = true` + `IsHidden = true`（暂停绘制且豁免 GC）。配合 `Opened`、`Closed`、`VisibilityChanged`、`FocusChanged` 与前端 `useDalamudWindowVisibility()` / `useDalamudWindowFocus()`，即可自然驱动静音、停推与关闭保存。
 - **自定义虚拟资源处理器**：通过 `win.RegisterResourceHandler("icons", handler)` 配合前端 `resourceUrl("icons/62119?hr=1")` 按需提供 Lumina 图标或动态生成资源，无需写入本地磁盘缓存。
 - **自定义 DX11 背景着色器**：注入 `IBackdropEffectService`，调用 `RegisterShader("myShader", bytecode)` 注册编译后的 `ps_5_0` DXBC 字节码并在 DOM 中绑定 `data-dalamud-material="myShader"`。
 

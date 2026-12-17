@@ -43,7 +43,7 @@ Dalamud.WebView
 ## Core Capabilities (v3 API)
 
 - **Scoped Messaging Bridge (`IWebWindow.Bridge`)**: Separate command/RPC (`RegisterCommand` / `invoke`), event (`Emit` / `Listen`), reactive state (`SetState` / `useDalamudChannel`), and binary shared-memory stream (`PublishStream` / `channel(..., { transport: 'stream' })`) channels.
-- **Orthogonal Lifecycle Hooks**: Subscribe to `Opened`, `Closed`, `VisibilityChanged`, and `FocusChanged` (or poll `IsVisible` / `IsFocused`) on `IWebWindow` to drive audio muting (`win.IsAudioMuted = !visible`), high-rate stream pausing, and save-on-close persistence cleanly in plugin code. React views can subscribe via `useDalamudWindowVisibility()` and `useDalamudWindowFocus()`.
+- **Orthogonal Lifecycle & Two-Stage GC**: `IsOpen` governs the window lifecycle (`IsOpen = false` reclaims the backing CEF surface after 30s and stops idle `CEFHost` 30s later), while `IsHidden = true` with `IsOpen = true` keeps a window in warm background standby (0% draw CPU, exempt from GC). Subscribe to `Opened`, `Closed`, `VisibilityChanged`, and `FocusChanged` on `IWebWindow` (or `useDalamudWindowVisibility()` / `useDalamudWindowFocus()` in React) to coordinate mute, stream throttling, and save-on-close cleanly.
 - **Custom Virtual Resource Handlers**: Expose Lumina textures, synthesized audio, or generated PNGs safely without staging files on disk using `win.RegisterResourceHandler("icons", handler)` paired with `resourceUrl("icons/62119?hr=1")` in UI code.
 - **Custom DX11 Backdrop Shaders**: Register compiled `ps_5_0` pixel shaders via `IBackdropEffectService.RegisterShader("myShader", bytecode)` and bind them with `data-dalamud-material="myShader"`.
 

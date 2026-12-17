@@ -83,7 +83,7 @@ win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
 ```
 
 - **预设尺寸与布局记忆**：可使用 `WebWindowSizes.Sm`（`480x400`）、`WebWindowSizes.Md`（`640x460`）、`WebWindowSizes.Lg`（`840x520`）或任意自定义 `Vector2`。ImGui 的 `FirstUseEver` 会自动在重开/重载间记住位置和大小；临时弹窗可设置 `RememberLayout = false`。
-- **正交生命周期钩子（静音、停推与保存）**：`IWebWindow` 提供 `IsVisible`、`IsFocused` 属性与 `Opened`、`Closed`、`VisibilityChanged`、`FocusChanged` 边沿去重事件（`VisibilityChanged` 会自动综合过场动画、GPose、隐藏 UI 等全部可见性条件）。插件可以直接组合使用：
+- **正交生命周期钩子、`IsHidden` 与两级回收（`30s + 30s`）**：`IWebWindow` 提供 `IsOpen`、`IsHidden`、`IsDormant`、`IsVisible`、`IsFocused` 属性与 `Opened`、`Closed`、`VisibilityChanged`、`FocusChanged` 边沿去重事件。窗口未打开时默认处于 `Dormant`；若需要后台保活（如音频或高频秒开），将 `IsOpen = true` 与 `IsHidden = true` 组合即可豁免闲置回收；`IsOpen = false` 满 30 秒自动回收表面释放渲染进程（可调 `win.ReclaimSurface()` 或 `webView.CollectIdleSurfaces(true)` 提前回收），归零满 30 秒自动退出 `CEFHost`，再次打开时自动重建并水合 `Bridge` 状态。插件可以直接组合钩子实现：
   - **隐藏自动静音**：`win.VisibilityChanged += visible => win.IsAudioMuted = !visible;`
   - **隐藏自动停推高帧流**：在每帧推送前检查 `win.IsVisible`（[ExampleStateSyncService.cs](examples/WebViewExample/Bridge/ExampleStateSyncService.cs)）。
   - **关闭自动落盘**：订阅 `win.Closed += () => config.Save(...)`。

@@ -10,6 +10,8 @@ export interface DalamudExternalStore<T> {
 
 export interface DalamudWindowState {
   readonly isOpen: boolean;
+  readonly isHidden?: boolean;
+  readonly isDormant?: boolean;
   readonly isVisible: boolean;
   readonly isTopMost: boolean;
   readonly isPinned: boolean;
