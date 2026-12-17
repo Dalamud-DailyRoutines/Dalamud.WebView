@@ -9,9 +9,26 @@ export {
   type SegmentedOption,
 } from './components/segmented-control';
 export { Select, type SelectOption, type SelectProps } from './components/select';
+export { Separator, type SeparatorProps } from './components/separator';
 export { Slider, type SliderChangeEvent, type SliderProps } from './components/slider';
 export { Surface, type SurfaceMaterial, type SurfaceProps } from './components/surface';
 export { Switch, type SwitchProps } from './components/switch';
+export {
+  Table,
+  TableBody,
+  type TableBodyProps,
+  TableCell,
+  type TableCellProps,
+  TableHead,
+  type TableHeadProps,
+  TableHeader,
+  type TableHeaderProps,
+  type TableProps,
+  TableRow,
+  type TableRowProps,
+} from './components/table';
+export { Textarea, type TextareaProps } from './components/textarea';
+export { Tooltip, type TooltipProps } from './components/tooltip';
 export {
   DEFAULT_WINDOW_SHELL_LABELS,
   WindowShell,

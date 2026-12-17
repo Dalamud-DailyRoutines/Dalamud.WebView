@@ -4,6 +4,7 @@ import { cn } from '../utils';
 import { Input } from './input';
 import { Popover } from './popover';
 import { Slider } from './slider';
+import { Tooltip } from './tooltip';
 
 export interface ColorPickerProps {
   value: string;
@@ -272,21 +273,22 @@ export function ColorPicker({
 
         <div className="flex flex-wrap gap-1.5">
           {presets.map((swatch) => (
-            <button
-              key={swatch}
-              type="button"
-              data-dalamud-interactive=""
-              title={swatch}
-              onClick={() => {
-                setDraftText(swatch);
-                onValueChange(swatch);
-              }}
-              className={cn(
-                'size-5 cursor-pointer rounded-md border border-[color:var(--ui-border)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                value.toLowerCase() === swatch.toLowerCase() && 'ring-2 ring-[color:var(--ui-accent)]',
-              )}
-              style={{ background: swatch }}
-            />
+            <Tooltip key={swatch} content={swatch} side="top">
+              <button
+                type="button"
+                data-dalamud-interactive=""
+                aria-label={swatch}
+                onClick={() => {
+                  setDraftText(swatch);
+                  onValueChange(swatch);
+                }}
+                className={cn(
+                  'size-5 cursor-pointer rounded-md border border-[color:var(--ui-border)] transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                  value.toLowerCase() === swatch.toLowerCase() && 'ring-2 ring-[color:var(--ui-accent)]',
+                )}
+                style={{ background: swatch }}
+              />
+            </Tooltip>
           ))}
         </div>
 

@@ -12,6 +12,7 @@ import { cn } from '../utils';
 import { Badge } from './badge';
 import { Button } from './button';
 import { Surface, type SurfaceMaterial } from './surface';
+import { Tooltip } from './tooltip';
 
 export interface WindowShellLabels {
   controls: string;
@@ -148,25 +149,29 @@ export function WindowShell({
               </Button>
             </>
           )}
-          <Button
-            id="btnFold"
-            variant="secondary"
-            size="icon"
-            title={folded ? labels.expandPanel : labels.foldPanel}
-            onClick={() => setFolded(!folded)}
-          >
-            {folded ? <Plus className="size-3.5" /> : <Minus className="size-3.5" />}
-          </Button>
-          <Button
-            id="btnClose"
-            variant="secondary"
-            size="icon"
-            title={labels.closeWindow}
-            className="hover:bg-destructive hover:text-white"
-            onClick={handleClose}
-          >
-            <X className="size-3.5" />
-          </Button>
+          <Tooltip content={folded ? labels.expandPanel : labels.foldPanel} side="bottom">
+            <Button
+              id="btnFold"
+              variant="secondary"
+              size="icon"
+              aria-label={folded ? labels.expandPanel : labels.foldPanel}
+              onClick={() => setFolded(!folded)}
+            >
+              {folded ? <Plus className="size-3.5" /> : <Minus className="size-3.5" />}
+            </Button>
+          </Tooltip>
+          <Tooltip content={labels.closeWindow} side="bottom">
+            <Button
+              id="btnClose"
+              variant="secondary"
+              size="icon"
+              aria-label={labels.closeWindow}
+              className="hover:bg-destructive hover:text-white"
+              onClick={handleClose}
+            >
+              <X className="size-3.5" />
+            </Button>
+          </Tooltip>
         </div>
       </Surface>
 
@@ -242,11 +247,13 @@ export function WindowShell({
                 >
                   {footerRight}
                 </div>
-                <div
-                  data-dalamud-resize="se"
-                  title={labels.resizeHint}
-                  className="absolute right-1.5 bottom-1.5 h-3 w-3 cursor-nwse-resize rounded-br-[4px] border-r-2 border-b-2 border-[color:var(--ui-accent)]/60 opacity-65 transition-all duration-150 group-hover:scale-105 group-hover:border-[color:var(--ui-accent)] group-hover:opacity-100"
-                />
+                <Tooltip content={labels.resizeHint} side="left" triggerClassName="absolute right-1.5 bottom-1.5">
+                  <div
+                    data-dalamud-resize="se"
+                    aria-label={labels.resizeHint}
+                    className="h-3 w-3 cursor-nwse-resize rounded-br-[4px] border-r-2 border-b-2 border-[color:var(--ui-accent)]/60 opacity-65 transition-all duration-150 group-hover:scale-105 group-hover:border-[color:var(--ui-accent)] group-hover:opacity-100"
+                  />
+                </Tooltip>
               </Surface>
             )}
           </motion.div>
