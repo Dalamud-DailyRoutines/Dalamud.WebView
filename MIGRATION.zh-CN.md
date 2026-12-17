@@ -83,7 +83,14 @@ win.Ready += () => win.Navigate("https://myplugin.dalamud/index.html#main");
 ```
 
 - **预设尺寸与布局记忆**：可使用 `WebWindowSizes.Sm`（`480x400`）、`WebWindowSizes.Md`（`640x460`）、`WebWindowSizes.Lg`（`840x520`）或任意自定义 `Vector2`。ImGui 的 `FirstUseEver` 会自动在重开/重载间记住位置和大小；临时弹窗可设置 `RememberLayout = false`。
-- **正交生命周期钩子、`IsHidden` 与两级回收（`30s + 30s`）**：`IWebWindow` 提供 `IsOpen`、`IsHidden`、`IsDormant`、`IsVisible`、`IsFocused` 属性与 `Opened`、`Closed`、`VisibilityChanged`、`FocusChanged` 边沿去重事件。窗口未打开时默认处于 `Dormant`；若需要后台保活（如音频或高频秒开），将 `IsOpen = true` 与 `IsHidden = true` 组合即可豁免闲置回收；`IsOpen = false` 满 30 秒自动回收表面释放渲染进程（可调 `win.ReclaimSurface()` 或 `webView.CollectIdleSurfaces(true)` 提前回收），归零满 30 秒自动退出 `CEFHost`，再次打开时自动重建并水合 `Bridge` 状态。插件可以直接组合钩子实现：
+- **正交生命周期钩子、`IsHidden` 与两级回收（`30s + 30s`）**：
+  `IWebWindow` 提供 `IsOpen`、`IsHidden`、`IsDormant`、`IsVisible`、`IsFocused` 与边沿去重生命周期事件。
+  窗口未打开前默认保持 `Dormant` 状态，不分配任何 CEF 表面。
+  需要后台保活（如音频或高频秒开）时设 `IsOpen = true` 与 `IsHidden = true`，即可暂停绘制并豁免闲置 GC。
+  `IsOpen = false` 满 30 秒后自动回收表面，归零满 30 秒自动退出 `CEFHost`。
+  可调用 `win.ReclaimSurface()` 或 `webViewProvider.CollectIdleSurfaces(true)` 立即执行回收。
+  再次打开时自动重建表面并重新水合 `Bridge.SetState` 与二进制流通道。
+  插件可以直接组合生命周期钩子实现：
   - **隐藏自动静音**：`win.VisibilityChanged += visible => win.IsAudioMuted = !visible;`
   - **隐藏自动停推高帧流**：在每帧推送前检查 `win.IsVisible`（[ExampleStateSyncService.cs](examples/WebViewExample/Bridge/ExampleStateSyncService.cs)）。
   - **关闭自动落盘**：订阅 `win.Closed += () => config.Save(...)`。
