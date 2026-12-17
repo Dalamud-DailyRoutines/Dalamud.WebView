@@ -9,7 +9,7 @@ export {
   type SegmentedOption,
 } from './components/segmented-control';
 export { Select, type SelectOption, type SelectProps } from './components/select';
-export { Slider, type SliderProps } from './components/slider';
+export { Slider, type SliderChangeEvent, type SliderProps } from './components/slider';
 export { Surface, type SurfaceMaterial, type SurfaceProps } from './components/surface';
 export { Switch, type SwitchProps } from './components/switch';
 export {
