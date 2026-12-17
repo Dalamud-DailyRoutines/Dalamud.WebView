@@ -1,4 +1,4 @@
-import { Pipette } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { type PointerEvent as ReactPointerEvent, useEffect, useRef, useState } from 'react';
 import { cn } from '../utils';
 import { Input } from './input';
@@ -219,7 +219,7 @@ export function ColorPicker({
             <span className="absolute inset-0" style={{ background: value }} />
           </span>
           <span className="max-w-44 truncate font-mono text-[11px]">{value}</span>
-          <Pipette className="size-3 shrink-0 text-[color:var(--ui-text-muted)]" />
+          <ChevronDown className="size-3 shrink-0 text-[color:var(--ui-text-muted)]" />
         </button>
       }
     >

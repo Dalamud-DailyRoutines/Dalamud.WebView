@@ -7,11 +7,13 @@
   --ui-accent-hover: #538df5;
   --ui-accent-soft: rgba(59, 120, 231, 0.24);
   --ui-accent-glow: rgba(59, 120, 231, 0.45);
-  --ui-surface-acrylic: rgba(18, 20, 28, 0.56);
-  --ui-surface-gaussian: rgba(24, 28, 40, 0.34);
+  --ui-surface-acrylic: rgba(18, 20, 28, 0.76);
+  --ui-surface-gaussian: rgba(20, 24, 34, 0.68);
   --ui-surface-glass: rgba(255, 255, 255, 0.08);
+  --ui-surface-console: rgba(10, 12, 18, 0.42);
   --ui-surface-control: rgba(12, 15, 24, 0.52);
-  --ui-surface-card: rgba(255, 255, 255, 0.04);
+  --ui-surface-input: rgba(8, 10, 16, 0.72);
+  --ui-surface-card: rgba(255, 255, 255, 0.055);
   --ui-surface-card-hover: rgba(255, 255, 255, 0.1);
   --ui-surface-popover: rgba(18, 21, 31, 0.94);
   --ui-secondary: rgba(255, 255, 255, 0.14);
@@ -19,6 +21,7 @@
   --ui-text: #f4f6fb;
   --ui-text-muted: #a7b4cc;
   --ui-border: rgba(255, 255, 255, 0.18);
+  --ui-border-subtle: rgba(255, 255, 255, 0.09);
   --ui-scrollbar-thumb: rgba(255, 255, 255, 0.22);
   --ui-destructive-bg: rgba(239, 68, 68, 0.24);
   --ui-destructive-text: #fecdd3;
@@ -73,11 +76,13 @@
     --ui-accent-hover: #538df5;
     --ui-accent-soft: rgba(59, 120, 231, 0.24);
     --ui-accent-glow: rgba(59, 120, 231, 0.45);
-    --ui-surface-acrylic: rgba(18, 20, 28, 0.56);
-    --ui-surface-gaussian: rgba(24, 28, 40, 0.34);
+    --ui-surface-acrylic: rgba(18, 20, 28, 0.76);
+    --ui-surface-gaussian: rgba(20, 24, 34, 0.68);
     --ui-surface-glass: rgba(255, 255, 255, 0.08);
+    --ui-surface-console: rgba(10, 12, 18, 0.42);
     --ui-surface-control: rgba(12, 15, 24, 0.52);
-    --ui-surface-card: rgba(255, 255, 255, 0.04);
+    --ui-surface-input: rgba(8, 10, 16, 0.72);
+    --ui-surface-card: rgba(255, 255, 255, 0.055);
     --ui-surface-card-hover: rgba(255, 255, 255, 0.1);
     --ui-surface-popover: rgba(18, 21, 31, 0.94);
     --ui-secondary: rgba(255, 255, 255, 0.14);
@@ -85,6 +90,7 @@
     --ui-text: #f4f6fb;
     --ui-text-muted: #a7b4cc;
     --ui-border: rgba(255, 255, 255, 0.18);
+    --ui-border-subtle: rgba(255, 255, 255, 0.09);
     --ui-scrollbar-thumb: rgba(255, 255, 255, 0.22);
     --ui-destructive-bg: rgba(239, 68, 68, 0.24);
     --ui-destructive-text: #fecdd3;
@@ -94,11 +100,13 @@
   }
 
   :root[data-dalamud-theme="light"] {
-    --ui-surface-acrylic: rgba(244, 246, 252, 0.78);
-    --ui-surface-gaussian: rgba(250, 251, 255, 0.66);
+    --ui-surface-acrylic: rgba(244, 246, 252, 0.88);
+    --ui-surface-gaussian: rgba(248, 250, 255, 0.82);
     --ui-surface-glass: rgba(255, 255, 255, 0.55);
+    --ui-surface-console: rgba(255, 255, 255, 0.56);
     --ui-surface-control: rgba(255, 255, 255, 0.78);
-    --ui-surface-card: rgba(255, 255, 255, 0.56);
+    --ui-surface-input: rgba(255, 255, 255, 0.94);
+    --ui-surface-card: rgba(255, 255, 255, 0.62);
     --ui-surface-card-hover: rgba(15, 23, 42, 0.08);
     --ui-surface-popover: rgba(248, 250, 255, 0.96);
     --ui-secondary: rgba(15, 23, 42, 0.09);
@@ -106,9 +114,14 @@
     --ui-text: #111827;
     --ui-text-muted: rgba(71, 85, 105, 0.9);
     --ui-border: rgba(15, 23, 42, 0.16);
+    --ui-border-subtle: rgba(15, 23, 42, 0.09);
     --ui-scrollbar-thumb: rgba(15, 23, 42, 0.26);
     --ui-destructive-bg: rgba(220, 38, 38, 0.14);
     --ui-destructive-text: #b91c1c;
+  }
+
+  html {
+    font-size: clamp(12px, calc(16px * var(--dalamud-scale, 1)), 28px);
   }
 
   html,

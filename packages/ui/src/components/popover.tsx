@@ -139,11 +139,15 @@ export function Popover({
   const openAbove = anchor ? spaceBelow < maxHeight && spaceAbove > spaceBelow : false;
   const clampedMaxHeight = Math.max(120, Math.min(maxHeight, openAbove ? spaceAbove : spaceBelow));
   const resolvedMinW = anchor ? Math.max(minWidth ?? 0, anchor.width) : minWidth ?? 160;
-  const clampedLeft = anchor
-    ? align === 'end'
-      ? Math.max(8, Math.min(viewportW - resolvedMinW - 8, anchor.right - resolvedMinW))
-      : Math.max(8, Math.min(viewportW - resolvedMinW - 8, anchor.left))
-    : 8;
+  const isEnd = align === 'end';
+  const clampedRight = anchor && isEnd ? Math.max(8, Math.round(viewportW - anchor.right)) : undefined;
+  const clampedLeft = anchor && !isEnd ? Math.max(8, Math.round(anchor.left)) : !anchor ? 8 : undefined;
+  const maxWidth = anchor
+    ? isEnd
+      ? Math.max(140, Math.min(360, Math.round(anchor.right - 8)))
+      : Math.max(140, Math.min(360, Math.round(viewportW - (clampedLeft ?? 8) - 8)))
+    : Math.max(140, Math.min(360, viewportW - 16));
+  const boundedMinW = Math.min(resolvedMinW, maxWidth);
 
   const portalBody = (
     <AnimatePresence
@@ -163,9 +167,11 @@ export function Popover({
             margin: 0,
             inset: 'auto',
             left: clampedLeft,
+            right: clampedRight,
             top: openAbove ? undefined : Math.min(viewportH - 24, anchor.bottom + 6),
             bottom: openAbove ? Math.max(8, viewportH - anchor.top + 6) : undefined,
-            minWidth: resolvedMinW,
+            minWidth: boundedMinW,
+            maxWidth,
             background: 'transparent',
             border: 'none',
             padding: 0,
