@@ -147,7 +147,8 @@ Four structural principles govern every layout and component decision:
   - `IsOpen = true && IsHidden = true`: warm background standby (pauses CEF painting, CPU 0%, exempt from GC).
   - `IsOpen = false`: dormant before first open; closed windows enter 30s Surface GC (`IsDormant = true`), and 30s
     with zero active surfaces stops idle `CEFHost`.
-    Call `IWebWindow.ReclaimSurface()` or `IWebViewProvider.CollectIdleSurfaces(true)` to run GC immediately.
+    Call `IWebWindow.ReclaimSurface()` to reclaim a closed plugin window immediately while global GC remains
+    internal to Dalamud.
 - `runtime.lifecycle.pause-when-hidden`: Subscribe to `IWebWindow.VisibilityChanged` / `FocusChanged` (or
   `useDalamudWindowVisibility()` / `useDalamudWindowFocus()`) to mute audio, pause streams, and suspend render loops
   while hidden.

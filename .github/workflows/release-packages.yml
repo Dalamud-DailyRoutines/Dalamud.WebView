@@ -1,0 +1,53 @@
+name: Release npm Packages
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to create or update (for example v0.2.0)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-packages:
+    name: Pack and Publish .tgz Assets
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify starter template builds
+        run: |
+          npm --prefix templates/basic/UI ci
+          npm --prefix templates/basic/UI run build
+
+      - name: Pack @dalamud-dr/webview and @dalamud-dr/ui
+        run: |
+          mkdir -p release-assets
+          npm pack ./packages/webview --pack-destination release-assets
+          npm pack ./packages/ui --pack-destination release-assets
+          ls -lh release-assets
+
+      - name: Upload tarballs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET_TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$TARGET_TAG" >/dev/null 2>&1; then
+            gh release upload "$TARGET_TAG" release-assets/*.tgz --clobber
+          else
+            gh release create "$TARGET_TAG" release-assets/*.tgz \
+              --title "$TARGET_TAG" \
+              --generate-notes
+          fi

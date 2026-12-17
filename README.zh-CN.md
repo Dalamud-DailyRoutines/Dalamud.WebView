@@ -40,6 +40,15 @@ Dalamud.WebView
 
    随后构建 `examples/WebViewExample/WebViewExample.csproj`，在游戏内输入 `/wvexample` 打开控制台。
 
+3. **直接通过 GitHub Release `.tgz` 安装共享包**（无需 npm 账号或 PAT 认证）：
+
+   ```json
+   "dependencies": {
+     "@dalamud-dr/ui": "https://github.com/Dalamud-DailyRoutines/Dalamud.WebView/releases/download/v0.2.0/dalamud-dr-ui-0.2.0.tgz",
+     "@dalamud-dr/webview": "https://github.com/Dalamud-DailyRoutines/Dalamud.WebView/releases/download/v0.2.0/dalamud-dr-webview-0.2.0.tgz"
+   }
+   ```
+
 ## 核心能力（v3 API）
 
 - **职责分离的通信桥（`IWebWindow.Bridge`）**：统一通过 `win.Bridge` 访问命令 RPC（`RegisterCommand` / `invoke`）、单次事件（`Emit` / `Listen`）、低频响应式状态（`SetState` / `useDalamudChannel`）以及高频二进制共享内存流（`PublishStream` / `channel(..., { transport: 'stream' })`）。

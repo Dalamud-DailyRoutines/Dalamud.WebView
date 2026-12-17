@@ -88,7 +88,8 @@ win.Navigate("https://myplugin.dalamud/index.html#main");
   窗口未打开前默认保持 `Dormant` 状态，不分配任何 CEF 表面。
   需要后台保活（如音频或高频秒开）时设 `IsOpen = true` 与 `IsHidden = true`，即可暂停绘制并豁免闲置 GC。
   `IsOpen = false` 满 30 秒后自动回收表面，归零满 30 秒自动退出 `CEFHost`。
-  可调用 `win.ReclaimSurface()` 或 `webViewProvider.CollectIdleSurfaces(true)` 立即执行回收。
+  可调用 `win.ReclaimSurface()` 立即回收已关闭窗口，无需等待 30 秒宽限期。
+  跨窗口全局回收与宿主停机仅由 Dalamud 内部统一调度，插件之间互相不可见。
   再次打开时自动重建表面并重新水合 `Bridge.SetState` 与二进制流通道。
   插件可以直接组合生命周期钩子实现：
   - **隐藏自动静音**：`win.VisibilityChanged += visible => win.IsAudioMuted = !visible;`

@@ -9,6 +9,9 @@
     "url": "https://github.com/Dalamud-DailyRoutines/Dalamud.WebView.git",
     "directory": "packages/webview"
   },
+  "files": [
+    "src"
+  ],
   "exports": {
     ".": {
       "types": "./src/core.ts",

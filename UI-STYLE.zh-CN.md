@@ -135,7 +135,7 @@ ui-style
   - `IsOpen = true && IsHidden = true`：后台热驻留（暂停离屏绘制、CPU 归零且豁免闲置 GC）。
   - `IsOpen = false`：未打开前保持 `Dormant`；关窗满 30s 自动回收 CEF 表面（`IsDormant = true`），全部窗口归零满 30s
     自动关闭 `CEFHost`。
-    可调用 `IWebWindow.ReclaimSurface()` 或 `IWebViewProvider.CollectIdleSurfaces(true)` 立即执行回收。
+    可调用 `IWebWindow.ReclaimSurface()` 立即回收当前插件窗口，全局回收与宿主停机仅由 Dalamud 内部管理。
 - `runtime.lifecycle.pause-when-hidden`：订阅 `IWebWindow.VisibilityChanged` / `FocusChanged`（或 React 钩子
   `useDalamudWindowVisibility()` / `useDalamudWindowFocus()`），在窗口不可见时自动静音并暂停高频推流与渲染循环。
 

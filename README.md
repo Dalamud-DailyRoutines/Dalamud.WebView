@@ -40,6 +40,15 @@ Dalamud.WebView
 
    Then build `examples/WebViewExample/WebViewExample.csproj` and run `/wvexample` in game.
 
+3. **Install prebuilt `.tgz` packages from GitHub Releases** (no npm account or PAT needed):
+
+   ```json
+   "dependencies": {
+     "@dalamud-dr/ui": "https://github.com/Dalamud-DailyRoutines/Dalamud.WebView/releases/download/v0.2.0/dalamud-dr-ui-0.2.0.tgz",
+     "@dalamud-dr/webview": "https://github.com/Dalamud-DailyRoutines/Dalamud.WebView/releases/download/v0.2.0/dalamud-dr-webview-0.2.0.tgz"
+   }
+   ```
+
 ## Core Capabilities (v3 API)
 
 - **Scoped Messaging Bridge (`IWebWindow.Bridge`)**: Separate command/RPC (`RegisterCommand` / `invoke`), event (`Emit` / `Listen`), reactive state (`SetState` / `useDalamudChannel`), and binary shared-memory stream (`PublishStream` / `channel(..., { transport: 'stream' })`) channels.

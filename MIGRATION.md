@@ -88,7 +88,8 @@ win.Navigate("https://myplugin.dalamud/index.html#main");
   Unopened windows stay dormant (`IsDormant = true`) with zero CEF allocation until opened.
   Set `IsOpen = true` with `IsHidden = true` for warm background execution (paused painting, exempt from GC).
   Closing a window (`IsOpen = false`) reclaims idle CEF surfaces after 30s and stops idle `CEFHost` 30s later.
-  Call `win.ReclaimSurface()` or `webViewProvider.CollectIdleSurfaces(true)` to run reclamation immediately.
+  Call `win.ReclaimSurface()` to reclaim a closed window immediately without waiting for the 30s grace timer.
+  Global cross-window collection is managed internally by Dalamud so plugins remain isolated.
   Reopening an idle-reclaimed window rebuilds the surface and rehydrates `Bridge.SetState` and streams automatically.
   Use lifecycle hooks directly for:
   - **Auto-mute on hide**: `win.VisibilityChanged += visible => win.IsAudioMuted = !visible;`
