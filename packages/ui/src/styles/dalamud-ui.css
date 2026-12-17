@@ -109,6 +109,15 @@
     --ui-scrollbar-thumb: rgba(255, 255, 255, 0.22);
     --ui-destructive-bg: rgba(239, 68, 68, 0.24);
     --ui-destructive-text: #fecdd3;
+    --ui-danger-from: #d95876;
+    --ui-danger-to: #b8425e;
+    --ui-danger-pill-from: #e46c88;
+    --ui-danger-pill-to: #d04d6c;
+    --ui-danger-pill-glow: rgba(216, 92, 121, 0.45);
+    --ui-danger-accent-bg: rgba(216, 92, 121, 0.85);
+    --ui-surface-solid-bg: #faf9f5;
+    --ui-surface-solid-border: #dfd8cc;
+    --ui-surface-solid-text: #221f1c;
     --ui-glass-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 100%);
     --ui-glass-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.12) 100%);
     --ui-glass-border: rgba(255, 255, 255, 0.26);

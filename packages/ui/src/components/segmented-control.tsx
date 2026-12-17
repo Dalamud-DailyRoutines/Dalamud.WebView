@@ -70,7 +70,8 @@ export function SegmentedControl<T extends string>({
                   'pointer-events-none absolute inset-0 rounded-lg border border-white/40',
                   'bg-gradient-to-b from-[color:color-mix(in_srgb,var(--ui-accent)_86%,white_22%)]',
                   'to-[color:var(--ui-accent)] backdrop-blur-md',
-                  'shadow-[inset_0_1px_1px_rgba(255,255,255,0.58),inset_0_-1px_1px_rgba(255,255,255,0.16),0_2px_10px_var(--ui-accent-glow)]',
+                  'shadow-[inset_0_1px_1px_rgba(255,255,255,0.58),' +
+                    'inset_0_-1px_1px_rgba(255,255,255,0.16),0_2px_10px_var(--ui-accent-glow)]',
                 )}
               />
             )}

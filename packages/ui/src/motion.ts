@@ -1,3 +1,5 @@
+import { useCallback, useEffect, useRef } from 'react';
+
 export const SPRING_SNAPPY = {
   type: 'spring' as const,
   stiffness: 460,
@@ -48,4 +50,22 @@ export function syncDalamudRegions(): void {
   if (typeof window !== 'undefined') {
     window.dalamud?.refreshRegions?.();
   }
+}
+
+export function useThrottledRegionSync(): () => void {
+  const rafRef = useRef(0);
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current !== 0) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  return useCallback(() => {
+    if (rafRef.current !== 0) return;
+    rafRef.current = requestAnimationFrame(() => {
+      rafRef.current = 0;
+      syncDalamudRegions();
+    });
+  }, []);
 }

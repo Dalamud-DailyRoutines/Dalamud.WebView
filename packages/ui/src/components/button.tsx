@@ -34,7 +34,8 @@ export const buttonVariants = cva(
           'hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
         ],
         destructive: [
-          'rounded-lg border border-white/25 bg-gradient-to-b from-[#d95876] to-[#b8425e]',
+          'rounded-lg border border-white/25',
+          'bg-gradient-to-b from-[color:var(--ui-danger-from)] to-[color:var(--ui-danger-to)]',
           'text-destructive-foreground shadow-[inset_0_1px_0.5px_rgba(255,255,255,0.4)] hover:brightness-110',
         ],
         pill: [
@@ -44,8 +45,9 @@ export const buttonVariants = cva(
           'hover:[background-image:var(--ui-glass-bg-hover)]',
         ],
         pillActive: [
-          'rounded-full border border-white/35 bg-gradient-to-b from-[#e46c88] to-[#d04d6c]',
-          'text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_2px_12px_rgba(216,92,121,0.45)]',
+          'rounded-full border border-white/35',
+          'bg-gradient-to-b from-[color:var(--ui-danger-pill-from)] to-[color:var(--ui-danger-pill-to)]',
+          'text-white shadow-[inset_0_1px_1px_rgba(255,255,255,0.5),0_2px_12px_var(--ui-danger-pill-glow)]',
           'backdrop-blur-md hover:brightness-110',
         ],
         pillBlue: [

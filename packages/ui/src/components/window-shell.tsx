@@ -7,6 +7,7 @@ import {
   SPRING_SNAPPY,
   STAGGER_CONTAINER,
   syncDalamudRegions,
+  useThrottledRegionSync,
 } from '../motion';
 import { cn } from '../utils';
 import { Badge } from './badge';
@@ -179,7 +180,7 @@ function WindowShellFooter({
       className={cn(
         'footer-bar group relative z-10 flex shrink-0 items-center justify-between',
         'gap-2 pl-3 pr-7 py-1.5 text-[11.5px]',
-        footerMaterial === 'solid' ? 'text-[#221f1c]' : 'text-foreground/90',
+        footerMaterial === 'solid' ? 'text-[color:var(--ui-surface-solid-text)]' : 'text-foreground/90',
       )}
     >
       <div className="flex min-w-0 items-center gap-2">{footerLeft}</div>
@@ -232,6 +233,7 @@ export function WindowShell({
   labels: labelOverrides,
   children,
 }: WindowShellProps) {
+  const scheduleRegionSync = useThrottledRegionSync();
   const [uncontrolledFolded, setUncontrolledFolded] = useState(defaultFolded);
   const [overflowOpen, setOverflowOpen] = useState(false);
   const folded = controlledFolded ?? uncontrolledFolded;
@@ -298,7 +300,7 @@ export function WindowShell({
                   exit={{ opacity: 0, y: -4, transition: EASE_FOLD_EXIT }}
                   transition={SPRING_SNAPPY}
                   onAnimationStart={syncDalamudRegions}
-                  onUpdate={syncDalamudRegions}
+                  onUpdate={scheduleRegionSync}
                   onAnimationComplete={syncDalamudRegions}
                   className={cn('shrink-0', toggleOverflowClass)}
                 >
@@ -318,7 +320,7 @@ export function WindowShell({
               variants={STAGGER_CONTAINER}
               initial="hidden"
               animate="visible"
-              onScroll={syncDalamudRegions}
+              onScroll={scheduleRegionSync}
               className={cn(
                 '@container grid min-h-0 flex-1 gap-2 overflow-hidden sm:gap-2.5',
                 gridClass,

@@ -153,7 +153,7 @@ Four structural principles govern every layout and component decision:
 ### `runtime.storage`
 - `runtime.storage.no-local-storage`: Each Dalamud process isolates CEF storage under
   `cefCache/instances/pid_<PID>/` and prunes exited PIDs on restart.
-  Never persist settings in browser `localStorage` or `IndexedDB`; persist durable state on C# through `IWebWindow.Bridge`.
+  Never persist settings in browser `localStorage` or `IndexedDB`; persist durable state on C# via `IWebWindow.Bridge`.
 
 ---
 
@@ -162,7 +162,7 @@ Four structural principles govern every layout and component decision:
 | Domain | Rules | `@dalamud-dr/ui` Export | Reference |
 | :--- | :--- | :--- | :--- |
 | `foundations` | `similarity`, `hierarchy`, `anatomy`, `clarity` | `Switch`, `SegmentedControl`, `TogglePill`, `Select`, `Table`, `ScrollArea`, `Skeleton`, `InlineCode` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `shell` | `chrome`, `layout`, `sizing` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `@dalamud-dr/ui/styles.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx) |
+| `shell` | `chrome`, `layout`, `sizing` | `WindowShell`, `DEFAULT_WINDOW_SHELL_LABELS`, `@dalamud-dr/ui/styles.css`, `cn` | [HubView.tsx](examples/WebViewExample/UI/src/views/HubView.tsx), [ChromeView.tsx](examples/WebViewExample/UI/src/views/ChromeView.tsx) |
 | `materials` | `hierarchy`, `backdrop`, `motion` | `Surface`, `SPRING_*`, `EASE_FOLD_EXIT`, `STAGGER_*`, `syncDalamudRegions` | [MaterialsView.tsx](examples/WebViewExample/UI/src/views/MaterialsView.tsx) |
 | `controls` | `primitives`, `interaction`, `theme`, `i18n` | `Badge`, `Button`, `Input`, `Slider`, `Popover`, `ColorPicker`, `Tooltip`, `Textarea`, `Separator`, `--ui-blur-scale` | [GameView.tsx](examples/WebViewExample/UI/src/views/GameView.tsx) |
-| `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx) |
+| `runtime` | `bridge`, `lifecycle`, `assets`, `storage` | `@dalamud-dr/webview` (`Bridge`, hooks, `resourceUrl`) | [BridgeView.tsx](examples/WebViewExample/UI/src/views/BridgeView.tsx), [Sandbox3DView.tsx](examples/WebViewExample/UI/src/views/Sandbox3DView.tsx) |

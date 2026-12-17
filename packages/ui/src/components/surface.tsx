@@ -32,7 +32,10 @@ const MATERIAL_STYLES: Record<SurfaceMaterial, string> = {
     'rounded-[var(--ui-radius-shell)] border border-[color:var(--ui-border)]',
     'bg-[color:var(--ui-surface-gaussian)] text-[color:var(--ui-text)]',
   ].join(' '),
-  solid: 'rounded-[11px] border border-[#dfd8cc] bg-[#faf9f5] text-[#221f1c]',
+  solid: [
+    'rounded-[11px] border border-[color:var(--ui-surface-solid-border)]',
+    'bg-[color:var(--ui-surface-solid-bg)] text-[color:var(--ui-surface-solid-text)]',
+  ].join(' '),
   passthrough: [
     'rounded-[var(--ui-radius-shell)] border-[1.5px] border-dashed border-white/60',
     'bg-transparent text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.88)]',

@@ -167,6 +167,7 @@ export function ColorPicker({
     const el = padRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
     const s = clamp((clientX - rect.left) / rect.width, 0, 1);
     const v = clamp(1 - (clientY - rect.top) / rect.height, 0, 1);
     emitHsva({ ...hsva, s, v });
@@ -233,7 +234,11 @@ export function ColorPicker({
           onPointerDown={handlePadPointerDown}
           onPointerMove={handlePadPointerMove}
           onPointerUp={handlePadPointerUp}
-          className="relative h-32 w-full cursor-crosshair overflow-hidden rounded-lg border border-[color:var(--ui-border)]"
+          onPointerCancel={handlePadPointerUp}
+          className={cn(
+            'relative h-32 w-full cursor-crosshair overflow-hidden',
+            'rounded-lg border border-[color:var(--ui-border)]',
+          )}
           style={{ backgroundColor: hueHex }}
         >
           <div className="absolute inset-0 bg-gradient-to-r from-white to-transparent" />

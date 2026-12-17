@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef } from 'react';
 import type * as React from 'react';
-import { syncDalamudRegions } from '../motion';
+import { useThrottledRegionSync } from '../motion';
 import { cn } from '../utils';
 
 export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
@@ -8,21 +7,7 @@ export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> 
 }
 
 export function Table({ className, containerClassName, ...props }: TableProps) {
-  const syncRafRef = useRef(0);
-
-  const scheduleRegionSync = useCallback(() => {
-    if (syncRafRef.current !== 0) return;
-    syncRafRef.current = requestAnimationFrame(() => {
-      syncRafRef.current = 0;
-      syncDalamudRegions();
-    });
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (syncRafRef.current !== 0) cancelAnimationFrame(syncRafRef.current);
-    };
-  }, []);
+  const scheduleRegionSync = useThrottledRegionSync();
 
   return (
     <div

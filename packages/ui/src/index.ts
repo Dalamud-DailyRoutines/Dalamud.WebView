@@ -47,5 +47,6 @@ export {
   STAGGER_CONTAINER,
   STAGGER_ITEM,
   syncDalamudRegions,
+  useThrottledRegionSync,
 } from './motion';
 export { cn } from './utils';

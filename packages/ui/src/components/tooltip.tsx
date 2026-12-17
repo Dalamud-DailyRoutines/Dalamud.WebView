@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { invokeTopLayerPopover } from '../top-layer';
-import { cn } from '../utils';
+import { clamp, cn } from '../utils';
 
 export interface TooltipProps {
   content?: ReactNode;
@@ -33,7 +33,7 @@ function computeCoords(rect: DOMRect, side: 'top' | 'bottom' | 'left' | 'right')
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const cx = rect.left + rect.width / 2;
-  const cy = Math.min(Math.max(rect.top + rect.height / 2, pad), vh - pad);
+  const cy = clamp(rect.top + rect.height / 2, pad, vh - pad);
 
   if (side === 'left') {
     return {

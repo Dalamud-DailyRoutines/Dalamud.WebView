@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { syncDalamudRegions } from '../motion';
+import { useThrottledRegionSync } from '../motion';
 import { cn } from '../utils';
 
 export interface ScrollAreaProps extends HTMLAttributes<HTMLDivElement> {
@@ -52,7 +52,7 @@ export function ScrollArea({
   ...rest
 }: ScrollAreaProps) {
   const localRef = useRef<HTMLDivElement | null>(null);
-  const syncRafRef = useRef(0);
+  const scheduleRegionSync = useThrottledRegionSync();
   const [edges, setEdges] = useState<{ top: boolean; bottom: boolean }>({
     top: false,
     bottom: false,
@@ -64,14 +64,6 @@ export function ScrollArea({
     const top = el.scrollTop > 2;
     const bottom = el.scrollHeight - el.clientHeight - el.scrollTop > 2;
     setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
-  }, []);
-
-  const scheduleRegionSync = useCallback(() => {
-    if (syncRafRef.current !== 0) return;
-    syncRafRef.current = requestAnimationFrame(() => {
-      syncRafRef.current = 0;
-      syncDalamudRegions();
-    });
   }, []);
 
   useLayoutEffect(() => {
@@ -99,7 +91,6 @@ export function ScrollArea({
 
     return () => {
       if (rafId !== 0) cancelAnimationFrame(rafId);
-      if (syncRafRef.current !== 0) cancelAnimationFrame(syncRafRef.current);
       ro.disconnect();
       mo.disconnect();
     };

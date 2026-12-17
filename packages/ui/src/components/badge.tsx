@@ -12,7 +12,7 @@ export const badgeVariants = cva(
       variant: {
         default: 'border-[color:var(--ui-border)] bg-secondary text-foreground',
         secondary: 'border-[color:var(--ui-accent)]/40 bg-[color:var(--ui-accent-soft)] text-foreground',
-        accent: 'border-rose-300/35 bg-[#d85c79]/85 text-white',
+        accent: 'border-rose-300/35 bg-[color:var(--ui-danger-accent-bg)] text-white',
         outline: 'border-[color:var(--ui-border)] bg-transparent text-muted-foreground',
         destructive: 'border-red-400/50 bg-[color:var(--ui-destructive-bg)] text-[color:var(--ui-destructive-text)]',
       },

@@ -43,30 +43,34 @@ interface PopoverLayout {
   readonly maxHeight: number;
 }
 
-function computePopoverLayout(
-  anchor: AnchorRect | null,
+function computeUnanchoredLayout(
+  viewportW: number,
+  minWidthProp: number | undefined,
+  maxWidthProp: number,
+  maxHeight: number,
+): PopoverLayout {
+  const maxWidth = Math.max(140, Math.min(maxWidthProp, viewportW - 16));
+  return {
+    openAbove: false,
+    top: 24,
+    bottom: 'auto',
+    left: 8,
+    right: 'auto',
+    minWidth: Math.min(minWidthProp ?? 160, maxWidth),
+    maxWidth,
+    maxHeight: Math.max(120, maxHeight),
+  };
+}
+
+function computeAnchoredLayout(
+  anchor: AnchorRect,
+  viewportW: number,
+  viewportH: number,
   align: 'start' | 'end',
   minWidthProp: number | undefined,
   maxWidthProp: number,
   maxHeight: number,
 ): PopoverLayout {
-  const viewportH = typeof window !== 'undefined' ? window.innerHeight : 720;
-  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
-
-  if (!anchor) {
-    const maxWidth = Math.max(140, Math.min(maxWidthProp, viewportW - 16));
-    return {
-      openAbove: false,
-      top: 24,
-      bottom: 'auto',
-      left: 8,
-      right: 'auto',
-      minWidth: Math.min(minWidthProp ?? 160, maxWidth),
-      maxWidth,
-      maxHeight: Math.max(120, maxHeight),
-    };
-  }
-
   const spaceBelow = Math.max(0, viewportH - anchor.bottom - 16);
   const spaceAbove = Math.max(0, anchor.top - 16);
   const openAbove = spaceBelow < maxHeight && spaceAbove > spaceBelow;
@@ -91,6 +95,22 @@ function computePopoverLayout(
   };
 }
 
+function computePopoverLayout(
+  anchor: AnchorRect | null,
+  align: 'start' | 'end',
+  minWidthProp: number | undefined,
+  maxWidthProp: number,
+  maxHeight: number,
+): PopoverLayout {
+  const viewportH = typeof window !== 'undefined' ? window.innerHeight : 720;
+  const viewportW = typeof window !== 'undefined' ? window.innerWidth : 1280;
+
+  if (!anchor) {
+    return computeUnanchoredLayout(viewportW, minWidthProp, maxWidthProp, maxHeight);
+  }
+  return computeAnchoredLayout(anchor, viewportW, viewportH, align, minWidthProp, maxWidthProp, maxHeight);
+}
+
 export function Popover({
   open,
   onOpenChange,
@@ -112,13 +132,22 @@ export function Popover({
     const el = triggerRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    setAnchor({
-      left: rect.left,
-      right: rect.right,
-      top: rect.top,
-      bottom: rect.bottom,
-      width: rect.width,
-    });
+    setAnchor((prev) =>
+      prev &&
+      prev.left === rect.left &&
+      prev.right === rect.right &&
+      prev.top === rect.top &&
+      prev.bottom === rect.bottom &&
+      prev.width === rect.width
+        ? prev
+        : {
+            left: rect.left,
+            right: rect.right,
+            top: rect.top,
+            bottom: rect.bottom,
+            width: rect.width,
+          },
+    );
   }, []);
 
   useLayoutEffect(() => {
