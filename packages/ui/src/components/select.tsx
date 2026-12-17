@@ -1,5 +1,5 @@
 import { Check, ChevronDown } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { cn } from '../utils';
 import { Popover } from './popover';
 
@@ -34,6 +34,35 @@ export function Select({
   const [open, setOpen] = useState(false);
   const selected = options.find((opt) => opt.value === value);
 
+  const groups = useMemo(() => {
+    const list: string[] = [];
+    for (const opt of options) {
+      if (opt.group && !list.includes(opt.group)) {
+        list.push(opt.group);
+      }
+    }
+    return list;
+  }, [options]);
+
+  const isGrouped = groups.length > 1;
+  const [activeGroup, setActiveGroup] = useState<string>(
+    () => selected?.group ?? groups[0] ?? '',
+  );
+
+  useEffect(() => {
+    if (!open || !isGrouped) return;
+    if (selected?.group) {
+      setActiveGroup(selected.group);
+    } else if (!groups.includes(activeGroup)) {
+      setActiveGroup(groups[0] ?? '');
+    }
+  }, [open, isGrouped, selected?.group, groups, activeGroup]);
+
+  const visibleOptions = useMemo(() => {
+    if (!isGrouped) return options;
+    return options.filter((opt) => opt.group === activeGroup);
+  }, [isGrouped, options, activeGroup]);
+
   const moveSelection = (delta: number) => {
     const enabled = options.filter((o) => !o.disabled);
     if (enabled.length === 0) return;
@@ -47,7 +76,8 @@ export function Select({
       open={open && !disabled}
       onOpenChange={setOpen}
       align={align}
-      maxHeight={260}
+      minWidth={isGrouped ? 260 : undefined}
+      maxHeight={isGrouped ? 300 : 260}
       trigger={
         <button
           type="button"
@@ -85,45 +115,58 @@ export function Select({
         </button>
       }
     >
-      <div className="flex flex-col gap-0.5" role="listbox">
-        {options.map((opt, idx) => {
-          const isSelected = opt.value === value;
-          const prevGroup = idx > 0 ? options[idx - 1]?.group : undefined;
-          const showGroupHeader = Boolean(opt.group && opt.group !== prevGroup);
-          return (
-            <div key={opt.value} className="flex flex-col">
-              {showGroupHeader && (
-                <div
-                  className={cn(
-                    'px-2.5 pt-2 pb-1 text-[10px] font-semibold tracking-wider text-[color:var(--ui-text-muted)] uppercase select-none',
-                    idx > 0 && 'mt-1 border-t border-[color:var(--ui-border-subtle)]',
-                  )}
-                >
-                  {opt.group}
-                </div>
-              )}
+      {isGrouped && (
+        <div className="mb-1.5 flex flex-wrap gap-1 border-b border-[color:var(--ui-border-subtle)] pb-2">
+          {groups.map((grp) => {
+            const active = grp === activeGroup;
+            return (
               <button
+                key={grp}
                 type="button"
-                role="option"
-                aria-selected={isSelected}
-                disabled={opt.disabled}
                 data-dalamud-interactive=""
-                onClick={() => {
-                  onValueChange(opt.value);
-                  setOpen(false);
-                }}
+                onClick={() => setActiveGroup(grp)}
                 className={cn(
-                  'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
-                  isSelected
-                    ? 'bg-[color:var(--ui-accent-soft)] font-semibold text-foreground'
-                    : 'text-foreground/85 hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
-                  opt.disabled && 'pointer-events-none opacity-45',
+                  'cursor-pointer rounded-md border px-2 py-0.5 text-[10.5px] font-medium transition-colors',
+                  active
+                    ? 'border-[color:var(--ui-accent)]/60 bg-[color:var(--ui-accent-soft)] text-foreground'
+                    : 'border-transparent text-[color:var(--ui-text-muted)] hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
                 )}
               >
-                <span className="truncate">{opt.label}</span>
-                {isSelected && <Check className="size-3.5 shrink-0 text-[color:var(--ui-accent)]" />}
+                {grp}
               </button>
-            </div>
+            );
+          })}
+        </div>
+      )}
+      <div
+        className={cn('flex flex-col gap-0.5', isGrouped && 'max-h-48 overflow-y-auto pr-0.5')}
+        role="listbox"
+      >
+        {visibleOptions.map((opt) => {
+          const isSelected = opt.value === value;
+          return (
+            <button
+              key={opt.value}
+              type="button"
+              role="option"
+              aria-selected={isSelected}
+              disabled={opt.disabled}
+              data-dalamud-interactive=""
+              onClick={() => {
+                onValueChange(opt.value);
+                setOpen(false);
+              }}
+              className={cn(
+                'flex w-full cursor-pointer items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring',
+                isSelected
+                  ? 'bg-[color:var(--ui-accent-soft)] font-semibold text-foreground'
+                  : 'text-foreground/85 hover:bg-[color:var(--ui-surface-card-hover)] hover:text-foreground',
+                opt.disabled && 'pointer-events-none opacity-45',
+              )}
+            >
+              <span className="truncate">{opt.label}</span>
+              {isSelected && <Check className="size-3.5 shrink-0 text-[color:var(--ui-accent)]" />}
+            </button>
           );
         })}
       </div>
