@@ -68,7 +68,14 @@ function computeCoords(rect: DOMRect, side: 'top' | 'bottom' | 'left' | 'right')
       ? { left: Math.max(pad, rect.left) }
       : { left: cx, transform: 'translateX(-50%)' };
 
-  if (side === 'bottom') {
+  const effectiveSide =
+    side === 'top' && rect.top < 40
+      ? 'bottom'
+      : side === 'bottom' && vh - rect.bottom < 40
+        ? 'top'
+        : side;
+
+  if (effectiveSide === 'bottom') {
     return { ...horiz, top: Math.min(rect.bottom + 6, vh - pad) };
   }
   return { ...horiz, bottom: Math.max(pad, vh - rect.top + 6) };
